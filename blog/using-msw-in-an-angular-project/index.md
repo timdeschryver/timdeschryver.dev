@@ -4,6 +4,7 @@ slug: using-msw-in-an-angular-project
 description: Using MSW to mock your server in an Angular project
 author: Tim Deschryver
 date: 2020-06-15
+modified: 2020-08-18
 tags: Angular, Testing, TypeScript
 ---
 

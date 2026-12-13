@@ -4,6 +4,7 @@ slug: solving-angular-slow-renders-with-ngrx-selectors
 description: Prepare your (view)models before they reach the component to make them faster and easier to render.
 author: Tim Deschryver
 date: 2021-08-15
+modified: 2021-08-21
 tags: Angular, performance
 ---
 

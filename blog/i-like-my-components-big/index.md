@@ -4,6 +4,7 @@ slug: i-like-my-components-big
 description: Creating sub-components comes with a cost. So what do I think of before creating a new component, because if a component passes the x lines of code isn't a valid reason.
 author: Tim Deschryver
 date: 2020-04-20
+modified: 2020-04-21
 tags: Angular, Architecture
 ---
 

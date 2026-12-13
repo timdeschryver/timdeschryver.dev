@@ -4,6 +4,7 @@ slug: automagically-optimize-your-images-with-squoosh
 description: Minify images as a pre-commit step with Squoosh, husky, and lint-staged
 author: Tim Deschryver
 date: 2021-05-17
+modified: 2022-06-01
 tags: blog, tools, optimization, node
 ---
 

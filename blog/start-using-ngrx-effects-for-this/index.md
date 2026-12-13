@@ -4,6 +4,7 @@ slug: start-using-ngrx-effects-for-this
 description: You're probably only using ngrx/effects to handle the communication to an external source by triggering an effect with a NgRx action. But you can do more.
 author: Tim Deschryver
 date: 2018-07-09T13:09:18.090Z
+modified: 2021-11-02
 tags: Angular, NgRx, Redux, Effects
 ---
 

@@ -3,6 +3,7 @@ title: Assertion Scopes, the one FluentAssertions feature you didn't know you ne
 slug: assertion-scopes-the-one-fluentassertions-feature-you-didnt-know-you-needed
 description: A simple trick to increase your productivity and testing experience.
 date: 2022-11-15
+modified: 2023-01-20
 tags: .NET, testing
 ---
 

@@ -3,6 +3,7 @@ title: Playwright in an Azure DevOps Pipeline
 slug: playwright-in-an-azure-devops-pipeline
 description: Creating a pipeline to run TypeScript Playwright tests in Azure DevOps.
 date: 2022-11-01
+modified: 2023-04-12
 tags: Azure DevOps, Playwright, DevOps, Testing
 ---
 

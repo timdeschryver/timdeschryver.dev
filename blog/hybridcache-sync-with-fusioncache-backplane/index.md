@@ -3,6 +3,7 @@ title: "Using FusionCache's Backplane to synchronize HybridCache instances acros
 slug: hybridcache-sync-with-fusioncache-backplane
 description: HybridCache is a great caching solution but it doesn't sync in-memory caches across instances. Discover how FusionCache can help you achieve this (and much more) with its Backplane feature.
 date: 2026-01-16
+modified: 2026-01-20
 tags: .NET, Caching, HybridCache, FusionCache, Redis
 ---
 

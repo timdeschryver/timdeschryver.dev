@@ -3,6 +3,7 @@ title: Containerize an ASP.NET Core BFF and Angular frontend using Aspire
 slug: containerize-an-aspnet-core-bff-and-angular-frontend-using-aspire
 description: Using Damien Bowden's secure ASP.NET Core and Angular BFF template as a starting point, this post shows how to integrate Aspire to improve local development and prepare the application for containerized deployment.
 date: 2026-04-07
+modified: 2026-05-07
 tags: .NET, Angular, Aspire, Docker, BFF
 ---
 

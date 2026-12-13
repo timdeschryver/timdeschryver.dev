@@ -4,6 +4,7 @@ slug: configuring-azure-application-insights-in-an-angular-application
 description: Creating a wrapper around the Application Insights SDK to easily consume it in an Angular application
 author: Tim Deschryver
 date: 2021-12-22
+modified: 2022-08-10
 tags: Angular, Azure, Application Insights
 ---
 

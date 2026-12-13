@@ -4,6 +4,7 @@ slug: stop-misusing-typescript-type-assertions
 description: Don't create a false sense of security by overusing type assertions, instead use type annotations and return types.
 author: Tim Deschryver
 date: 2021-10-18
+modified: 2022-05-11
 tags: TypeScript
 ---
 

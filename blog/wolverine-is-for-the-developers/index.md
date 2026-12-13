@@ -3,6 +3,7 @@ title: Wolverine is for the developers
 slug: wolverine-is-for-the-developers
 description: Keep your codebase simple by introducing Wolverine. As you'll notice in this blog post, Wolverine helps to reduce complexity and brings a lot of functionality without the hassle and the noise.
 date: 2023-10-05
+modified: 2023-10-10
 tags: .NET, CQRS, Wolverine
 ---
 

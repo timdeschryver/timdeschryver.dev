@@ -4,6 +4,7 @@ slug: writing-your-first-playwright-test
 description: Setting up playwright and "writing" a first test only takes a few minutes!
 author: Tim Deschryver
 date: 2022-03-01
+modified: 2022-08-02
 tags: Playwright, testing, Angular
 ---
 

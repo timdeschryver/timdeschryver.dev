@@ -3,6 +3,7 @@ title: How to include an Angular Project within .NET Aspire
 slug: how-to-include-an-angular-project-within-net-aspire
 description: Learn how to add and configure your Angular application in a .NET Aspire Application Host.
 date: 2023-11-23
+modified: 2024-01-18
 tags: .NET, Angular, Aspire
 ---
 

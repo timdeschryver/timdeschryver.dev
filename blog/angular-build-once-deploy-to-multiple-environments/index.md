@@ -4,6 +4,7 @@ slug: angular-build-once-deploy-to-multiple-environments
 description: In our quest to build a twelve-factor app where we build once and deploy to multiple environment we encountered some problems, but we managed to solve them. Read here how we did it.
 author: Tim Deschryver
 date: 2019-05-20T13:00:00.000Z
+modified: 2024-01-11
 tags: Angular, DevOps, CI/CD
 ---
 

@@ -4,6 +4,7 @@ slug: be-proactive-when-you-join-an-angular-project
 description: Tips to help improve the shape of an older Angular codebase.
 author: Tim Deschryver
 date: 2022-02-15
+modified: 2022-08-27
 tags: Angular
 ---
 

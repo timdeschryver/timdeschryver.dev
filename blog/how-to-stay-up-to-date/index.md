@@ -4,6 +4,7 @@ slug: how-to-stay-up-to-date
 description: Continuous learning is an essential part of your career, let's take a look at how you can do your best to keep growing.
 author: Tim Deschryver
 date: 2022-05-03
+modified: 2022-05-09
 tags: advice, career, growth
 ---
 

@@ -4,6 +4,7 @@ slug: how-to-make-your-azure-devops-ci-cd-pipeline-faster
 description: Make your CI/CD pipeline smarter and only build (and release) what's modified to optimize a run
 author: Tim Deschryver
 date: 2020-10-12
+modified: 2020-12-22
 tags: DevOps, CI/CD, DeveloperExperience, Azure
 ---
 

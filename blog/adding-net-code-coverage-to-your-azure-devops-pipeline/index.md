@@ -3,6 +3,7 @@ title: Adding .NET Code Coverage to your Azure DevOps pipeline
 slug: adding-net-code-coverage-to-your-azure-devops-pipeline
 description: A step-by-step guide on how to add code coverage to your .NET project in Azure DevOps.
 date: 2024-05-02
+modified: 2024-07-14
 tags: .NET, testing, ci/cd, Azure DevOps
 ---
 

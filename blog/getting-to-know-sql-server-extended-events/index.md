@@ -4,6 +4,7 @@ slug: getting-to-know-sql-server-extended-events
 description: How to convert your SQL Profiler template to an XEvent template.
 author: Tim Deschryver
 date: 2020-08-17
+modified: 2020-08-18
 tags: SQL, performance, profiling
 ---
 

@@ -3,6 +3,7 @@ title: Integrating Tailwind CSS in Blazor
 slug: integrating-tailwind-css-in-blazor
 description: In this post, you learn how to set up Tailwind CSS in a Blazor application, how to optimize the development experience, and how to minify the CSS file in a production environment.
 date: 2024-06-27
+modified: 2024-11-05
 tags: .NET, Blazor, Tailwind CSS
 ---
 

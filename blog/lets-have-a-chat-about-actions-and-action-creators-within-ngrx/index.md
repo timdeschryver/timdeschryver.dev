@@ -4,6 +4,7 @@ slug: lets-have-a-chat-about-actions-and-action-creators-within-ngrx
 description: I think it's time you and I talk a bit about action creators. But before we get into action creators let's first start with actions.
 author: Tim Deschryver
 date: 2018-07-30T14:20:27.277Z
+modified: 2019-04-08
 tags: NgRx, Redux, Angular
 ---
 

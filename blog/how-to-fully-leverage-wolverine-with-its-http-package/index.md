@@ -3,6 +3,7 @@ title: How to fully leverage Wolverine with its HTTP package
 slug: how-to-fully-leverage-wolverine-with-its-http-package
 description: Taking the next step to keep the architecture and the codebase simple with Wolverine. In this blog post, we'll take a look at the WolverineFx.HTTP package to make the interaction with HTTP requests easier.
 date: 2023-10-26
+modified: 2023-10-30
 tags: dotnet, Wolverine, CQRS
 ---
 

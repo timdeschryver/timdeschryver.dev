@@ -3,6 +3,7 @@ title: Don't commit focused tests
 slug: dont-commit-focused-tests
 description: Prevent an accidental commit by using a linter.
 date: 2020-05-10
+modified: 2020-05-11
 tags: Linters, DeveloperExperience, Tooling, ContinuousIntegration
 ---
 

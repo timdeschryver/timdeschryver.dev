@@ -4,6 +4,7 @@ slug: how-to-test-your-csharp-web-api
 description: How to use functional testing to have confidence in the code you ship.
 author: Tim Deschryver
 date: 2020-03-23
+modified: 2022-02-05
 tags: .NET, csharp, testing, xunit
 ---
 

@@ -3,6 +3,7 @@ title: What about my API documentation now that Swashbuckle (Swagger) is no long
 slug: what-about-my-api-documentation-now-that-swashbuckle-is-no-longer-a-dependency-in-aspnet-9
 description: As you will see in this blog post, the "baked-in" Swashbuckle package is no longer a dependency in the ASP.NET 9 project template. Let's take a look at what this means for your API documentation and go through some options to render the OpenAPI document.
 date: 2024-10-29
+modified: 2024-11-18
 tags: ASP.NET, .NET, C#
 ---
 

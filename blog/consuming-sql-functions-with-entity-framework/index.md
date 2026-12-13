@@ -3,6 +3,7 @@ title: Consuming SQL Functions with Entity Framework
 slug: consuming-sql-functions-with-entity-framework
 description: Using DbFunctions is a method to use database-specific functions in your Entity Framework queries. They allow you to take advantage of features that are specific to a particular database provider, such as SQL Server and use them in your Entity Framework queries in a provider-agnostic way. As an example, let's use the SOUNDEX SQL function.
 date: 2023-01-09
+modified: 2024-09-02
 tags: .NET, SQL, Entity Framework
 ---
 

@@ -4,6 +4,7 @@ slug: consistency-over-motivation
 description: Eliminate motivation as a factor to get things done, find your rhythm, and just (start to) do.
 author: Tim Deschryver
 date: 2020-05-25
+modified: 2020-06-08
 tags: Personal, Productivity
 ---
 

@@ -4,6 +4,7 @@ slug: making-your-application-feel-faster-by-prefetching-data-with-ngrx
 description: Utilize the NgRx Global Store cache to persist data before it's shown
 author: Tim Deschryver
 date: 2020-08-31
+modified: 2021-10-26
 tags: NgRx, performance, Angular
 ---
 

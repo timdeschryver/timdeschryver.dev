@@ -4,6 +4,7 @@ slug: how-i-have-set-up-my-new-windows-development-environment-in-2022
 description: Configuring a new Windows machine with ease for full-stack .NET and Angular development
 author: Tim Deschryver
 date: 2022-01-11
+modified: 2023-10-10
 tags: Windows, .NET, Angular
 ---
 

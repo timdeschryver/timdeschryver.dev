@@ -4,6 +4,7 @@ slug: a-generic-angular-template-driven-validator
 description: One validator to rule them all
 author: Tim Deschryver
 date: 2021-04-14
+modified: 2021-08-14
 tags: Angular, Forms, Template Driven
 ---
 

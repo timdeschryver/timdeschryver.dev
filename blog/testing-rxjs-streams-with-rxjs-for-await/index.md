@@ -4,6 +4,7 @@ slug: testing-rxjs-streams-with-rxjs-for-await
 description: How does rxjs-for-await compare to other approaches when it comes to testing RxJS streams, and what I like about these tests.
 author: Tim Deschryver
 date: 2020-07-21
+modified: 2021-01-11
 tags: testing, rxjs, rx-query
 ---
 

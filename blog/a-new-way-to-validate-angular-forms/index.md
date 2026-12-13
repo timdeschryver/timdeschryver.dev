@@ -4,6 +4,7 @@ slug: a-new-way-to-validate-angular-forms
 description: Adding a layer on top of the Angular Forms API to declare useful and readable form validators
 author: Tim Deschryver
 date: 2021-02-25
+modified: 2022-02-18
 tags: Angular, Forms, Architecture
 ---
 

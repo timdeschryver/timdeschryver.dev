@@ -3,6 +3,7 @@ title: Translating Exceptions into Problem Details Responses
 slug: translating-exceptions-into-problem-details-responses
 description: In this post, we'll take a look at the newly introduced IExceptionHandler in ASP.NET Core 8. We'll implement an exception handler that translates exceptions into Problem Details using the Problem Details Service. The result is a standardized and better experience for your API consumers.
 date: 2023-07-24
+modified: 2024-09-26
 tags: .NET, ASP.NET, Problem Details
 ---
 

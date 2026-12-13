@@ -4,6 +4,7 @@ slug: feature-flags-in-net-from-simple-to-more-advanced
 description: Let's implement a naive feature flag, refactor the code with the .NET Feature Management API, and to top things off, the Azure Feature Management Feature is thrown into the mix to tweak the feature flags dynamically without having an impact on the users.
 author: Tim Deschryver
 date: 2022-06-21
+modified: 2023-08-24
 tags: .NET, Azure
 ---
 

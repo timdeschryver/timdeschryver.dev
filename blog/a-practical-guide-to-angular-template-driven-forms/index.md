@@ -4,6 +4,7 @@ slug: a-practical-guide-to-angular-template-driven-forms
 description: The things I looked up while learning the template-driven way
 author: Tim Deschryver
 date: 2021-03-10
+modified: 2022-05-13
 tags: Angular, Guide, Forms, Template Driven
 ---
 

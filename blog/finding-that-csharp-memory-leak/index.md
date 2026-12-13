@@ -4,6 +4,7 @@ slug: finding-that-csharp-memory-leak
 description: Tracking the cause of my first memory leak written in C# (that I know of)
 author: Tim Deschryver
 date: 2020-09-21
+modified: 2021-08-26
 tags: csharp, performance, debug, .NET
 ---
 

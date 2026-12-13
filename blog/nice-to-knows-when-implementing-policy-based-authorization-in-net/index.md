@@ -3,6 +3,7 @@ title: Nice to knows when implementing policy-based authorization in .NET
 slug: nice-to-knows-when-implementing-policy-based-authorization-in-net
 description: I assumed to know how policy-based authorization works in .NET, but I was wrong. Let's cover the basics to get a better understanding of how to implement a policy, and what to look out for. I also share some tips and tricks that improve your authorization layer.
 date: 2024-08-29
+modified: 2024-09-14
 tags: .NET, security, authorization
 ---
 

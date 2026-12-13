@@ -3,6 +3,7 @@ title: ESLint flat config with EcmaScript modules (mjs) in an NX workspace
 slug: eslint-flat-config-with-ecmascript-modules-mjs-in-an-nx-workspace
 description: Lessons learned from migrating Angular Testing Library to ESLint's flat config format in an NX workspace.
 date: 2025-01-07
+modified: 2025-02-10
 tags: NX, typescript, eslint, Angular
 ---
 

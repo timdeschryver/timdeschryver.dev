@@ -3,6 +3,7 @@ title: Playwright API testing with zod
 slug: playwright-api-testing-with-zod
 description: In this post we'll create a custom Playwright matcher to validate the shape of the response body using the zod library. This way, we make sure that the contract between the front-end application and the API is valid.
 date: 2023-06-26
+modified: 2023-07-01
 tags: Playwright, zod, testing
 ---
 

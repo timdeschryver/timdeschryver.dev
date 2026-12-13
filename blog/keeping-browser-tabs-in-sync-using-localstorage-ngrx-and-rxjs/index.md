@@ -4,6 +4,7 @@ slug: keeping-browser-tabs-in-sync-using-localstorage-ngrx-and-rxjs
 description: We’re going to take a look at how we can keep the state in sync when a user has multiple tabs open.
 author: Tim Deschryver
 date: 2018-12-03
+modified: 2021-05-09
 tags: Angular, NgRx, RxJS, Redux
 ---
 

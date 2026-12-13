@@ -4,6 +4,7 @@ slug: process-your-list-in-parallel-to-make-it-faster-in-dotnet
 description: Lessons learned while refactoring a process to make a migration from one system to another system faster
 author: Tim Deschryver
 date: 2020-11-02
+modified: 2021-09-27
 tags: .NET, csharp, performance
 ---
 

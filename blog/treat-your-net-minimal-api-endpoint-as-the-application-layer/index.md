@@ -3,6 +3,7 @@ title: Treat your .NET Minimal API Endpoint as the application layer
 slug: treat-your-net-minimal-api-endpoint-as-the-application-layer
 description: Leverage the power of Minimal APIs to treat your endpoint as the application layer. This has several benefits, but I find the biggest one being the simplicity of it.
 date: 2023-06-14
+modified: 2023-06-21
 tags: .NET, architecture
 ---
 

@@ -3,6 +3,7 @@ title: You should take advantage of the improved NgRx APIs
 slug: you-should-take-advantage-of-the-improved-ngrx-apis
 description: NgRx isn't what it used to be. Take advantage of the updated APIs to improve your code base. The result is a more maintainable code base that is easier to read and navigate.
 date: 2022-11-09
+modified: 2022-11-10
 tags: NgRx, Angular, State
 ---
 

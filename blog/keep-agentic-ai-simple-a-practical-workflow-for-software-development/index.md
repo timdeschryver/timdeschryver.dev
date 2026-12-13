@@ -3,6 +3,7 @@ title: 'Keep Agentic AI Simple: A Practical Workflow for Software Development'
 slug: keep-agentic-ai-simple-a-practical-workflow-for-software-development
 description: You don’t need a complex setup or endless prompt tricks to get value from AI in software development. I've experienced that a few practices like an AGENTS.md file, Agent Skills, and specifications can dramatically improve the speed, quality, and consistency of agents.
 date: 2026-04-23
+modified: 2026-05-07
 tags: AI, .NET, Angular
 ---
 

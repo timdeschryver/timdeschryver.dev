@@ -4,6 +4,7 @@ slug: creating-a-new-csharp-api-validate-incoming-requests
 description: Clean validation with MediatR, FluentValidation and the Problem Detail specification
 author: Tim Deschryver
 date: 2021-01-22
+modified: 2022-08-29
 tags: .NET, csharp, architecture, api
 ---
 

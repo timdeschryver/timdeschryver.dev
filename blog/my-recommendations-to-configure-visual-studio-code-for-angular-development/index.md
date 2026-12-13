@@ -3,6 +3,7 @@ title: My recommendations to configure Visual Studio Code for Angular Developmen
 slug: my-recommendations-to-configure-visual-studio-code-for-angular-development
 description: Enhance your Angular development experience by installing the extensions mentioned in this article. We'll also modify a couple of settings in Visual Studio Code to make it easier to work with.
 date: 2024-09-12
+modified: 2024-09-18
 tags: Angular, VSCode, developer-experience
 ---
 

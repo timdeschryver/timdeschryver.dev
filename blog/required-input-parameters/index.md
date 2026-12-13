@@ -4,6 +4,7 @@ slug: required-input-parameters
 description: How to create required input parameters
 author: Tim Deschryver
 date: 2018-05-14T14:00:12.814Z
+modified: 2023-03-29
 tags: Angular
 ---
 

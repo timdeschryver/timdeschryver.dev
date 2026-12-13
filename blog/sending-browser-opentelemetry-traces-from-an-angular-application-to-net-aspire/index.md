@@ -3,6 +3,7 @@ title: Sending (browser) OpenTelemetry traces from an Angular Application to .NE
 slug: sending-browser-opentelemetry-traces-from-an-angular-application-to-net-aspire
 description: How to configure .NET Aspire to enable browser OpenTelemetry data from an Angular application.
 date: 2024-12-17
+modified: 2025-02-10
 tags: .NET, Angular, OpenTelemetry
 ---
 

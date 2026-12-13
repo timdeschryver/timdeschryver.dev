@@ -4,6 +4,7 @@ slug: ngrx-creator-functions-101
 description: The createAction creator function opened opportunities in the NgRx world. With it came two other creator functions, createReducer and createEffect. Let's take a look at what's so special about it and why it's important.
 author: Tim Deschryver
 date: 2020-01-13T07:03:00.000Z
+modified: 2022-03-28
 tags: Angular, NgRx, State, creator functions
 ---
 

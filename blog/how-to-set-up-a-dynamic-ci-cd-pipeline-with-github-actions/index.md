@@ -4,6 +4,7 @@ slug: how-to-set-up-a-dynamic-ci-cd-pipeline-with-github-actions
 description: Learn how to create a single workflow that runs on multiple environments with conditional steps
 author: Tim Deschryver
 date: 2021-05-25
+modified: 2022-01-19
 tags: DevOps, CICD, GitHub
 ---
 

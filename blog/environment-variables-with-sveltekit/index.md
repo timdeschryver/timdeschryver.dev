@@ -4,6 +4,7 @@ slug: environment-variables-with-sveltekit
 description: A simple workaround to use environment variables in SvelteKit
 author: Tim Deschryver
 date: 2021-04-26
+modified: 2022-11-22
 tags: Svelte, SvelteKit, Environment Variables
 ---
 

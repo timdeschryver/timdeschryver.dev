@@ -3,6 +3,7 @@ title: Bringing the power of Signals to Angular Forms with Signal Forms
 slug: bringing-the-power-of-signals-to-angular-forms-with-signal-forms
 description: Signal Forms is a new way to create forms in Angular. It's built on top of the existing `NgModel` with a similar API to `ReactiveForms`, and uses signals to create a reactive and flexible form. The main goal is to make complex forms manageable.
 date: 2024-02-08
+modified: 2025-10-29
 tags: Angular, Signals, Forms
 ---
 

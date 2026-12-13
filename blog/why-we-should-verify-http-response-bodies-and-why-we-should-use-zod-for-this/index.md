@@ -4,6 +4,7 @@ slug: why-we-should-verify-http-response-bodies-and-why-we-should-use-zod-for-th
 description: Let's explore zod together and see it can be useful to create a safer enviroment by parsing HTTP response bodies.
 author: Tim Deschryver
 date: 2022-07-04
+modified: 2022-09-23
 tags: Angular, Libraries, zod
 ---
 
