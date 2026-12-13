@@ -179,6 +179,29 @@ jobs:
         env:
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
 
+  notify_search_engines:
+    name: 🔔 Notify search engines
+    if: github.event_name == 'push'
+    needs: build_and_deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🛎️ Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: 🛠️ Use Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+
+      # Notify IndexNow of changed posts, bits and topic guides after deployment.
+      - name: 🔔 Submit changed pages to IndexNow
+        run: node ./scripts/indexnow.js "$BEFORE" "$AFTER"
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
