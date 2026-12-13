@@ -1,12 +1,12 @@
 ---
-title: Testing a five-minute retry in .NET with FakeTimeProvider
-slug: testing-a-five-minute-retry-in-dotnet-with-faketimeprovider
+title: Testing Task.Delay in a .NET background worker with FakeTimeProvider
+slug: testing-task-delay-in-a-dotnet-background-worker-with-faketimeprovider
 description: Our background worker polls every two seconds. By passing the same TimeProvider to GetUtcNow and Task.Delay, a test can move straight to the next retry.
 date: 2026-12-03
 tags: .NET, Testing, C#, Vitest
 ---
 
-# Testing a five-minute retry in .NET with FakeTimeProvider
+# Testing Task.Delay in a .NET background worker with FakeTimeProvider
 
 A retry due in five minutes shouldn't take five minutes to test.
 

@@ -69,6 +69,26 @@
 			"statusCode": 301
 		},
 		{
+			"route": "/field-notes/how-we-use-risk-labels-to-review-pull-requests",
+			"redirect": "/field-notes/risk-based-code-review-how-we-label-pull-requests-low-medium-or-high",
+			"statusCode": 301
+		},
+		{
+			"route": "/field-notes/how-we-use-risk-labels-to-review-pull-requests.md",
+			"redirect": "/field-notes/risk-based-code-review-how-we-label-pull-requests-low-medium-or-high.md",
+			"statusCode": 301
+		},
+		{
+			"route": "/field-notes/testing-a-five-minute-retry-in-dotnet-with-faketimeprovider",
+			"redirect": "/field-notes/testing-task-delay-in-a-dotnet-background-worker-with-faketimeprovider",
+			"statusCode": 301
+		},
+		{
+			"route": "/field-notes/testing-a-five-minute-retry-in-dotnet-with-faketimeprovider.md",
+			"redirect": "/field-notes/testing-task-delay-in-a-dotnet-background-worker-with-faketimeprovider.md",
+			"statusCode": 301
+		},
+		{
 			"route": "/twitter",
 			"redirect": "https://twitter.com/intent/follow?screen_name=tim_deschryver",
 			"statusCode": 302

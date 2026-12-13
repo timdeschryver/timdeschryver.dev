@@ -1,12 +1,12 @@
 ---
-title: How we use risk labels to review pull requests
-slug: how-we-use-risk-labels-to-review-pull-requests
+title: 'Risk-based code review: how we label pull requests Low, Medium or High'
+slug: risk-based-code-review-how-we-label-pull-requests-low-medium-or-high
 description: The author rates the final diff Low, Medium or High and explains why in one sentence. The reviewer checks that claim before deciding how deep to go.
 date: 2026-12-08
 tags: Code Review, AI, Software Engineering
 ---
 
-# How we use risk labels to review pull requests
+# Risk-based code review: how we label pull requests Low, Medium or High
 
 A one-line pull request can be the riskiest one in the queue.
 
