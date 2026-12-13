@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Head from '#lib/Head.svelte';
+	import TopicLinks from '#lib/TopicLinks.svelte';
 	import { humanDate } from '#lib/formatters.js';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -181,6 +182,8 @@
 		Practical ideas, experiments, and lessons learned while working with .NET, Angular, and the
 		tools around them.
 	</p>
+	<h2 class="eyebrow">Topic guides</h2>
+	<TopicLinks />
 </header>
 
 <div class="filters">
@@ -307,6 +310,10 @@
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: var(--text-color-light);
+	}
+
+	.page-intro h2 {
+		margin: 2rem 0 0.5rem;
 	}
 
 	.filters {

@@ -1,6 +1,13 @@
-import type { ContentItem } from './content';
+import { contentItems, parseContentIndex, type ContentItem } from './content';
 
 // Shared by the MCP server and the A2A agent, which both read the content from the static site
+
+export async function fetchContentIndex(siteUrl: string): Promise<ContentItem[]> {
+	const json = await fetchText(new URL('/content.json', siteUrl).href, false);
+	if (!json) return parseContentIndex(await fetchText(new URL('/llms.txt', siteUrl).href));
+
+	return contentItems(JSON.parse(json), siteUrl);
+}
 
 export function formatItem(item: ContentItem) {
 	const topics = item.topics.length ? `; topics: ${item.topics.join(', ')}` : '';

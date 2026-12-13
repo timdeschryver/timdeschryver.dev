@@ -17,6 +17,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { publicUrl } from '#lib/variables.js';
+	import { topicForTag } from '#lib/topics.js';
 	import { standardSite } from '#lib/standard-site.js';
 
 	let { data } = $props();
@@ -103,7 +104,7 @@
 			--accent-color: var(--${post.metadata.color ?? 'base-color'});
 		}
 
-		main > h2,
+		main > :where(article.post) > h2,
 		main h3,
 		main h4,
 		main h5,
@@ -119,7 +120,9 @@
 		const showTldrInitially = post.hasTldr && page.url.searchParams.get('tldr') === 'true';
 		return showTldrInitially
 			? []
-			: ([...document.querySelectorAll('main > h2, main > h3')].reverse() as HTMLElement[]);
+			: ([
+					...document.querySelectorAll('main > article > h2, main > article > h3'),
+				].reverse() as HTMLElement[]);
 	});
 
 	$effect(() => {
@@ -198,192 +201,209 @@
 
 <svelte:window bind:scrollY />
 
-<header bind:this={header} style:--post-title="post-title-{post.metadata.slug}">
-	<h1>{post.metadata.title}</h1>
-	<div class="details">
-		<div class="published-at">
-			<time datetime={post.metadata.date}>Published {humanDate(post.metadata.date)}</time>
-			{#if post.metadata.modified && post.metadata.modified !== post.metadata.date}
-				<time datetime={post.metadata.modified}>Updated {humanDate(post.metadata.modified)}</time>
-			{/if}
-		</div>
-
-		<div class="logos">
-			{#each post.metadata.logos as logo (logo.src)}
-				<img class="mt-0 logo" src="/images/{logo.src}" alt={logo.alt} width="64" height="64" />
-			{/each}
-		</div>
-
-		<a class="mt-0 author" href={resolve('/')} aria-label="About Tim Deschryver">
-			<img
-				class="author-img"
-				src="/images/tim-96.webp"
-				alt="Tim Deschryver"
-				width="96"
-				height="96"
-			/>
-			<div class="mt-0">
-				<span class="author-name">Tim Deschryver</span>
-				<div class="author-source mt-0">timdeschryver.dev</div>
+<article class="post">
+	<header bind:this={header} style:--post-title="post-title-{post.metadata.slug}">
+		<h1>{post.metadata.title}</h1>
+		<div class="details">
+			<div class="published-at">
+				<time datetime={post.metadata.date}>Published {humanDate(post.metadata.date)}</time>
+				{#if post.metadata.modified && post.metadata.modified !== post.metadata.date}
+					<time datetime={post.metadata.modified}>Updated {humanDate(post.metadata.modified)}</time>
+				{/if}
 			</div>
-		</a>
-	</div>
-</header>
 
-{#if post.hasTldr}
-	<div class="tldr" role="group" aria-label="Reading mode">
-		<span class="tldr-label">Reading mode</span>
-		<div class="tldr-options">
-			<button
-				type="button"
-				class:active={!showTldr()}
-				aria-pressed={!showTldr()}
-				onclick={showDetailedPost}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-					<path d="M14 2v6h6" />
-					<path d="M16 13H8" />
-					<path d="M16 17H8" />
-				</svg>
-				Full article
-			</button>
-			<button
-				type="button"
-				class:active={showTldr()}
-				aria-pressed={showTldr()}
-				onclick={showCodeOnly}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="m16 18 6-6-6-6" />
-					<path d="m8 6-6 6 6 6" />
-				</svg>
-				Code only
-			</button>
+			<div class="logos">
+				{#each post.metadata.logos as logo (logo.src)}
+					<img class="mt-0 logo" src="/images/{logo.src}" alt={logo.alt} width="64" height="64" />
+				{/each}
+			</div>
+
+			<a class="mt-0 author" href={resolve('/')} aria-label="About Tim Deschryver">
+				<img
+					class="author-img"
+					src="/images/tim-96.webp"
+					alt="Tim Deschryver"
+					width="96"
+					height="96"
+				/>
+				<div class="mt-0">
+					<span class="author-name">Tim Deschryver</span>
+					<div class="author-source mt-0">timdeschryver.dev</div>
+				</div>
+			</a>
 		</div>
-	</div>
-{/if}
+	</header>
 
-<p class="article-summary">{post.metadata.description}</p>
-<ul class="article-tags" aria-label="Topics">
-	{#each post.metadata.tags as tag (tag)}
-		<li>#{tag}</li>
-	{/each}
-</ul>
+	{#if post.hasTldr}
+		<div class="tldr" role="group" aria-label="Reading mode">
+			<span class="tldr-label">Reading mode</span>
+			<div class="tldr-options">
+				<button
+					type="button"
+					class:active={!showTldr()}
+					aria-pressed={!showTldr()}
+					onclick={showDetailedPost}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+						<path d="M14 2v6h6" />
+						<path d="M16 13H8" />
+						<path d="M16 17H8" />
+					</svg>
+					Full article
+				</button>
+				<button
+					type="button"
+					class:active={showTldr()}
+					aria-pressed={showTldr()}
+					onclick={showCodeOnly}
+				>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="m16 18 6-6-6-6" />
+						<path d="m8 6-6 6 6 6" />
+					</svg>
+					Code only
+				</button>
+			</div>
+		</div>
+	{/if}
 
-{#if post.metadata.ai}
-	<AiNote text={post.metadata.ai} />
-{/if}
+	<p class="article-summary">{post.metadata.description}</p>
+	<ul class="article-tags" aria-label="Topics">
+		{#each post.metadata.tags as tag (tag)}
+			{@const topic = topicForTag(tag)}
+			<li>
+				{#if topic}
+					<a class="mark mark-hover" href={resolve('/topics/[slug]', { slug: topic.slug })}
+						>#{tag}</a
+					>
+				{:else}
+					#{tag}
+				{/if}
+			</li>
+		{/each}
+	</ul>
 
-<aside class="left-nav" hidden={!sideNavsVisible()}>
-	{#if post.metadata.toc.length > 1}
-		<div class="toc" hidden={blog.blog?.state === 'tldr'}>
-			<h3>On this page</h3>
-			<ul>
-				{#each post.metadata.toc as { slug, description, level } (slug)}
-					<li class:active={lastHeadingId === slug} style={`--level:${level - 2}`}>
-						<a href={`#${slug}`} onclick={tocClick}>{description}</a>
+	{#if post.metadata.ai}
+		<AiNote text={post.metadata.ai} />
+	{/if}
+
+	<aside class="left-nav" hidden={!sideNavsVisible()}>
+		{#if post.metadata.toc.length > 1}
+			<div class="toc" hidden={blog.blog?.state === 'tldr'}>
+				<h3>On this page</h3>
+				<ul>
+					{#each post.metadata.toc as { slug, description, level } (slug)}
+						<li class:active={lastHeadingId === slug} style={`--level:${level - 2}`}>
+							<a href={`#${slug}`} onclick={tocClick}>{description}</a>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		{/if}
+
+		<div>
+			<Ad />
+		</div>
+
+		{#if post.metadata.translations.length > 0}
+			<div>
+				<h4>Read this post in</h4>
+				{#each post.metadata.translations as translation (translation.url)}
+					<a href={translation.url} rel="external">{translation.language}</a>
+				{/each}
+			</div>
+		{/if}
+
+		<Share
+			title="Share this post"
+			text={post.metadata.title}
+			url={post.metadata.canonical}
+			compact
+		/>
+	</aside>
+
+	{@html htmlStyle}
+
+	{#if post.metadata.series && post.metadata.seriesPosts}
+		<BlogSeries series={post.metadata.series} seriesPosts={post.metadata.seriesPosts} />
+	{/if}
+
+	{#if showTldr()}
+		{#if tldrHtml}
+			{@html tldrHtml}
+		{:else if tldrError}
+			<p role="alert">The code-only version could not be loaded. Switch back and try again.</p>
+		{:else}
+			<p role="status">Loading code-only version...</p>
+		{/if}
+	{:else}
+		{@html post.html}
+
+		{#if post.contributors.length}
+			<h2>A warm thank you to the contributors of this blog post</h2>
+			<ul class="mt-0">
+				{#each post.contributors as [login, name] (login)}
+					<li>
+						<a href={`https://github.com/${login}`} rel="external">{name ?? login}</a>
 					</li>
 				{/each}
 			</ul>
+		{/if}
+
+		{#if relatedLinks.length}
+			<h2>Related articles</h2>
+			<ul class="mt-0" data-sveltekit-reload>
+				{#each relatedLinks as link (link.slug)}
+					<li>
+						<a href={resolve('/blog/[slug]', { slug: link.slug })} class="mark">{link.title}</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	{/if}
+
+	{#if post.metadata.translations.length > 0 && !sideNavsVisible()}
+		<div class="translations">
+			<hr />
+			<p>Thanks to the ❤️ community you can also read this post in:</p>
+			<ul>
+				{#each post.metadata.translations as translation (translation.url)}
+					<li>
+						<a href={translation.url} rel="external" class="mark">{translation.language}</a> thanks
+						to
+						<a href={translation.profile} rel="external" class="mark">{translation.author}</a>
+					</li>
+				{/each}
+			</ul>
+			<hr />
 		</div>
 	{/if}
 
-	<div>
-		<Ad />
-	</div>
-
-	{#if post.metadata.translations.length > 0}
-		<div>
-			<h4>Read this post in</h4>
-			{#each post.metadata.translations as translation (translation.url)}
-				<a href={translation.url} rel="external">{translation.language}</a>
-			{/each}
-		</div>
-	{/if}
-
-	<Share title="Share this post" text={post.metadata.title} url={post.metadata.canonical} compact />
-</aside>
-
-{@html htmlStyle}
-
-{#if post.metadata.series && post.metadata.seriesPosts}
-	<BlogSeries series={post.metadata.series} seriesPosts={post.metadata.seriesPosts} />
-{/if}
-
-{#if showTldr()}
-	{#if tldrHtml}
-		{@html tldrHtml}
-	{:else if tldrError}
-		<p role="alert">The code-only version could not be loaded. Switch back and try again.</p>
-	{:else}
-		<p role="status">Loading code-only version...</p>
-	{/if}
-{:else}
-	{@html post.html}
-
-	{#if post.contributors.length}
-		<h2>A warm thank you to the contributors of this blog post</h2>
-		<ul class="mt-0">
-			{#each post.contributors as [login, name] (login)}
-				<li>
-					<a href={`https://github.com/${login}`} rel="external">{name ?? login}</a>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-
-	{#if relatedLinks.length}
-		<h2>Related articles</h2>
-		<ul class="mt-0" data-sveltekit-reload>
-			{#each relatedLinks as link (link.slug)}
-				<li>
-					<a href={resolve('/blog/[slug]', { slug: link.slug })} class="mark">{link.title}</a>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-{/if}
-
-{#if post.metadata.translations.length > 0 && !sideNavsVisible()}
-	<div class="translations">
-		<hr />
-		<p>Thanks to the ❤️ community you can also read this post in:</p>
-		<ul>
-			{#each post.metadata.translations as translation (translation.url)}
-				<li>
-					<a href={translation.url} rel="external" class="mark">{translation.language}</a> thanks to
-					<a href={translation.profile} rel="external" class="mark">{translation.author}</a>
-				</li>
-			{/each}
-		</ul>
-		<hr />
-	</div>
-{/if}
-
-<Actions editUrl={post.metadata.edit} />
+	<Actions editUrl={post.metadata.edit} />
+</article>
 
 <Support />
 
@@ -394,6 +414,12 @@
 <style>
 	:global(main[data-segment*='blog/']) {
 		--content-width: 80ch;
+	}
+
+	/* Groups the post for crawlers and assistive technology without creating a box,
+	   its children remain items of the grid of <main> (see layout.css) */
+	article {
+		display: contents;
 	}
 
 	.tldr {
@@ -506,7 +532,8 @@
 		}
 	}
 
-	:global(main > p:first-of-type) {
+	:global(main > p:first-of-type),
+	:global(main > :where(article.post) > p:first-of-type) {
 		margin-top: 0;
 	}
 
@@ -599,7 +626,7 @@
 		color: var(--text-color);
 	}
 
-	:global(body > div > main) > header {
+	:global(body > div > main) > article > header {
 		grid-column: 1 / 4;
 		position: relative;
 		/* Stops short of the full viewport so the start of the article peeks above the fold */
@@ -620,7 +647,7 @@
 		overflow: hidden;
 	}
 
-	:global(body > div > main) > header::after {
+	:global(body > div > main) > article > header::after {
 		content: '';
 		position: absolute;
 		top: clamp(3rem, 10vw, 8rem);
@@ -633,7 +660,7 @@
 		pointer-events: none;
 	}
 
-	:global(body > div > main) > header h1 {
+	:global(body > div > main) > article > header h1 {
 		position: relative;
 		z-index: 1;
 		max-width: 16ch;
@@ -644,7 +671,7 @@
 		text-wrap: balance;
 	}
 
-	:global(body > div > main) > header h1::before {
+	:global(body > div > main) > article > header h1::before {
 		content: '';
 		display: block;
 		width: clamp(2.5rem, 5vw, 4rem);
@@ -691,6 +718,10 @@
 		gap: 0.2rem;
 	}
 
+	.published-at time {
+		margin-top: 0;
+	}
+
 	.author-img {
 		width: 44px;
 		height: 44px;
@@ -724,7 +755,7 @@
 	}
 
 	@media screen and (max-width: 620px) {
-		:global(body > div > main) > header {
+		:global(body > div > main) > article > header {
 			justify-content: center;
 			padding-top: clamp(2rem, 5vh, 3rem);
 			padding-bottom: clamp(2rem, 5vh, 3rem);
@@ -732,7 +763,7 @@
 			padding-right: 1.2rem;
 		}
 
-		:global(body > div > main) > header::after {
+		:global(body > div > main) > article > header::after {
 			top: 3rem;
 		}
 

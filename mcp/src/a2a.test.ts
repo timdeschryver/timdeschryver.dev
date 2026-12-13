@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { errorCodes, handleA2ARequest, keywords } from './a2a';
+import { errorCodes, handleA2ARequest } from './a2a';
 
 const siteUrl = 'https://timdeschryver.dev';
 
 const llmsTxt = `# Tim Deschryver
+
+## Topic guides
+
+- [Playwright guide](https://timdeschryver.dev/topics/playwright.md) (2026-12-12; topics: Playwright): Start with a browser interaction.
 
 ## Blog posts
 
@@ -24,6 +28,7 @@ The content of the blog post.
 
 const pages: Record<string, string> = {
 	'https://timdeschryver.dev/llms.txt': llmsTxt,
+	'https://timdeschryver.dev/topics/playwright.md': '# Playwright guide',
 	'https://timdeschryver.dev/blog/your-first-mcp-server-with-aspnet.md': blogPost,
 };
 
@@ -93,6 +98,17 @@ describe('SendMessage', () => {
 		expect(response.result.message.parts[0].text).toContain('Inferred Type Predicates');
 	});
 
+	it('finds and reads topic guides', async () => {
+		const search = await sendMessage({ parts: [{ text: 'Find the Playwright guide' }] });
+		expect(search.result.message.parts[0].text).toContain(
+			'[Playwright guide](https://timdeschryver.dev/topics/playwright)',
+		);
+		const read = await sendMessage({
+			parts: [{ text: 'Read https://timdeschryver.dev/topics/playwright' }],
+		});
+		expect(read.result.message.parts[0].text).toBe('# Playwright guide');
+	});
+
 	it('reads a blog post by its URL', async () => {
 		const response = await sendMessage({
 			parts: [{ text: 'Read https://timdeschryver.dev/blog/your-first-mcp-server-with-aspnet.' }],
@@ -107,7 +123,7 @@ describe('SendMessage', () => {
 		});
 
 		expect(response.result.message.parts[0].text).toBe(
-			'No blog post or bit found at https://timdeschryver.dev/blog/does-not-exist. Ask for articles about a topic to find its URL.',
+			'No article or guide found at https://timdeschryver.dev/blog/does-not-exist. Ask for content about a topic to find its URL.',
 		);
 	});
 
@@ -165,6 +181,31 @@ describe('SendMessage', () => {
 });
 
 describe('JSON-RPC', () => {
+	it('finds an API in the static search index without returning internal search terms', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () =>
+				Response.json({
+					posts: [
+						{
+							title: 'Catalog tools',
+							slug: 'catalog',
+							tags: ['MCP'],
+							date: '2026-01-02',
+							description: 'A sample catalog',
+							searchTerms: ['searchproducts', 'internalterm'],
+						},
+					],
+					bits: [],
+				}),
+			),
+		);
+		const response = await sendMessage({ parts: [{ text: 'SearchProducts' }] });
+		const answer = response.result.message.parts[0].text;
+		expect(answer).toContain('https://timdeschryver.dev/blog/catalog');
+		expect(answer).not.toContain('internalterm');
+	});
+
 	it('requires version 1.0 of the protocol', async () => {
 		const response = await send({ jsonrpc: '2.0', id: 1, method: 'SendMessage', params: {} }, {});
 
@@ -223,19 +264,5 @@ describe('JSON-RPC', () => {
 		expect(response.status).toBe(204);
 		expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
 		expect(response.headers.get('Access-Control-Allow-Headers')).toContain('A2A-Version');
-	});
-});
-
-describe('keywords', () => {
-	it('removes the words of the question and the plural form', () => {
-		expect(keywords('Which articles explain how to test Angular components?')).toEqual([
-			'test',
-			'angular',
-			'component',
-		]);
-	});
-
-	it('keeps the punctuation that is part of a term', () => {
-		expect(keywords('Posts about .NET, C#, and Node.js.')).toEqual(['.net', 'c#', 'node.js']);
 	});
 });

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Head from '#lib/Head.svelte';
+	import TopicLinks from '#lib/TopicLinks.svelte';
 	import { publicUrl } from '#lib/variables.js';
 
 	let lastConfetti = 0;
@@ -108,6 +109,10 @@
 					>, contributing to their ongoing development and maintenance.
 				</p>
 			</dd>
+		</div>
+		<div class="profile-detail">
+			<dt>Topic guides</dt>
+			<dd><TopicLinks /></dd>
 		</div>
 		<div class="profile-detail">
 			<dt>Recognition</dt>

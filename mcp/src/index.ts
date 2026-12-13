@@ -2,9 +2,9 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
 import { handleA2ARequest } from './a2a';
-import { markdownPath, parseContentIndex, searchContent } from './content';
+import { markdownPath, searchContent } from './content';
 import { serverCard, serverCardMediaType, serverInfo } from './server-card';
-import { fetchText, formatItem } from './site';
+import { fetchContentIndex, fetchText, formatItem } from './site';
 
 interface Env {
 	SITE_URL: string;
@@ -12,7 +12,7 @@ interface Env {
 
 // A stateless, read-only MCP server for the content of the site, routed at /mcp (see wrangler.jsonc)
 // The same Worker serves the A2A agent at /a2a (see a2a.ts)
-// The content is read from the static site (llms.txt and the Markdown versions of the pages)
+// The content is read from the static site's search index and Markdown pages.
 export default {
 	fetch(request, env, ctx) {
 		const { pathname } = new URL(request.url);
@@ -30,7 +30,7 @@ export default {
 function createServer(siteUrl: string) {
 	const server = new McpServer(serverInfo, {
 		instructions:
-			'Use search_content to find blog posts and developer bits by Tim Deschryver about .NET, Angular, testing, and AI-assisted development, then read_content to read one as Markdown. Cite the canonical URL (without the .md suffix).',
+			'Use search_content to find topic guides, blog posts and developer bits by Tim Deschryver about .NET, Angular, testing, and AI-assisted development, then read_content to read one as Markdown. Cite the canonical URL (without the .md suffix).',
 	});
 
 	server.registerTool(
@@ -38,13 +38,18 @@ function createServer(siteUrl: string) {
 		{
 			title: 'Search content',
 			description:
-				'Searches the blog posts and developer bits by title, topic, and description. Without a query, returns the most recent content.',
+				'Searches topic guides, blog posts and developer bits by title, topic, description, heading and API name. Without a query, returns the most recent content.',
 			inputSchema: z.object({
-				query: z.string().optional().describe('Search terms, e.g. "angular signal forms"'),
-				type: z
-					.enum(['blog', 'bit'])
+				query: z
+					.string()
 					.optional()
-					.describe('Only return blog posts (long-form) or bits (short notes)'),
+					.describe(
+						'Keywords, an API name or a question, e.g. "How do I test Angular signal inputs?"',
+					),
+				type: z
+					.enum(['blog', 'bit', 'guide'])
+					.optional()
+					.describe('Return only blog posts, short developer bits or curated topic guides'),
 				topic: z
 					.string()
 					.optional()
@@ -54,7 +59,7 @@ function createServer(siteUrl: string) {
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async (query) => {
-			const items = parseContentIndex(await fetchText(new URL('/llms.txt', siteUrl).href));
+			const items = await fetchContentIndex(siteUrl);
 			const results = searchContent(items, query);
 			const text = results.length ? results.map(formatItem).join('\n') : 'No content found.';
 			return { content: [{ type: 'text', text }] };
@@ -65,12 +70,13 @@ function createServer(siteUrl: string) {
 		'read_content',
 		{
 			title: 'Read content',
-			description: 'Returns a blog post or developer bit as Markdown, including its front matter.',
+			description:
+				'Returns a topic guide, blog post or developer bit as Markdown, including its front matter.',
 			inputSchema: z.object({
 				url: z
 					.string()
 					.describe(
-						'The URL of the blog post or bit, as returned by search_content, e.g. "https://timdeschryver.dev/blog/your-first-mcp-server-with-aspnet"',
+						'The URL returned by search_content, e.g. "https://timdeschryver.dev/topics/playwright"',
 					),
 			}),
 			annotations: { readOnlyHint: true, openWorldHint: false },
@@ -83,7 +89,7 @@ function createServer(siteUrl: string) {
 					content: [
 						{
 							type: 'text',
-							text: `No blog post or bit found at ${url}. Use search_content to find the URL.`,
+							text: `No article or guide found at ${url}. Use search_content to find the URL.`,
 						},
 					],
 					isError: true,
@@ -100,7 +106,8 @@ function createServer(siteUrl: string) {
 		indexUrl,
 		{
 			title: 'Content index',
-			description: 'All blog posts and developer bits with their date, topics, and description',
+			description:
+				'All topic guides, blog posts and developer bits with their date, topics and description',
 			mimeType: 'text/plain',
 		},
 		async (uri) => ({

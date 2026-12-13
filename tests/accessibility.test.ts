@@ -4,6 +4,7 @@ import { getViolations, injectAxe } from 'axe-playwright';
 const pages = [
 	{ name: 'homepage', path: '/' },
 	{ name: 'blog index', path: '/blog' },
+	{ name: 'topic guide', path: '/topics/angular-testing-library' },
 	{ name: 'empty blog search', path: '/blog?q=a-query-that-cannot-match-any-post' },
 	{ name: 'bits index', path: '/bits' },
 	{

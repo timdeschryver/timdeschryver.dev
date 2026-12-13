@@ -20,7 +20,7 @@ function generate() {
 			title: 'Tim Deschryver content',
 			version: '1.0.0',
 			description:
-				'Read-only access to the blog posts and developer bits on timdeschryver.dev. Every endpoint is a static file, no authentication is required. Use `/llms.txt` to find the slugs of all content.',
+				'Read-only access to the topic guides, blog posts and developer bits on timdeschryver.dev. Every endpoint is a static file and requires no authentication. Use `/llms.txt` to find the slugs of all content.',
 			contact: {
 				name: 'Tim Deschryver',
 				url: publicUrl(),
@@ -36,14 +36,28 @@ function generate() {
 			'/llms.txt': {
 				get: {
 					operationId: 'getContentIndex',
-					summary: 'Index of all blog posts and developer bits',
+					summary: 'Index of topic guides, blog posts and developer bits',
 					description:
-						'Lists every blog post and developer bit with its title, date, tags, description, and a link to its Markdown version.',
+						'Lists every topic guide, blog post and developer bit with its title, date, tags, description and a link to its Markdown version.',
 					responses: {
 						'200': {
 							description: 'The content index in the llms.txt format',
 							content: { 'text/plain': { schema: { type: 'string' } } },
 						},
+					},
+				},
+			},
+			'/topics/{slug}.md': {
+				get: {
+					operationId: 'getTopicGuideMarkdown',
+					summary: 'A topic guide with a suggested reading order and links to related articles',
+					parameters: [{ $ref: '#/components/parameters/slug' }],
+					responses: {
+						'200': {
+							description: 'The topic guide',
+							content: { 'text/markdown': { schema: { type: 'string' } } },
+						},
+						'404': notFound,
 					},
 				},
 			},

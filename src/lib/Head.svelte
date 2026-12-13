@@ -52,9 +52,19 @@
 			url: siteUrl,
 			image: `${siteUrl}/images/tim.webp`,
 			description:
-				'Belgian software engineer and Microsoft MVP writing about .NET, Angular, testing, AI-assisted development, and developer tooling.',
+				'Belgian software engineer, Microsoft MVP, and core team member of NgRx and Angular Testing Library, writing about .NET, Angular, testing, AI-assisted development, and developer tooling.',
 			jobTitle: 'Software Engineer',
+			worksFor: { '@type': 'Organization', name: 'dotNET lab', url: 'https://www.dotnetlab.eu/' },
 			award: 'Microsoft Most Valuable Professional (MVP)',
+			// The open-source projects of which Tim is a core team member, keep in sync with the home page
+			memberOf: [
+				{ '@type': 'Organization', name: 'NgRx', url: 'https://ngrx.io/' },
+				{
+					'@type': 'Organization',
+					name: 'Angular Testing Library',
+					url: 'https://testing-library.com/angular',
+				},
+			],
 			knowsAbout: [
 				'.NET',
 				'Angular',
@@ -63,6 +73,7 @@
 				'Agentic AI',
 				'Sociocracy 3.0',
 				'NgRx',
+				'Angular Testing Library',
 			],
 			homeLocation: {
 				'@type': 'Country',

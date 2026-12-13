@@ -23,8 +23,10 @@ test('sitemap works and can navigate to random pages', async ({ page, request })
 			const response = await page.goto(post);
 			expect(response?.ok()).toBeTruthy();
 
-			const banner = await page.goto(`${post}/images/banner.webp`);
-			expect(banner?.ok()).toBeTruthy();
+			// A browser may already have the article's banner cached and return a 304.
+			const banner = await request.get(`${post}/images/banner.webp`);
+			expect(banner.ok()).toBeTruthy();
+			expect(banner.headers()['content-type']).toContain('image/webp');
 
 			// await injectAxe(page);
 			// await checkA11y(page);
@@ -56,11 +58,16 @@ test('articles are available as plain markdown', async ({ request }) => {
 
 	const markdown = await response.text();
 	expect(markdown).toContain('title: ');
+	expect(markdown).toContain('author: Tim Deschryver');
+	expect(markdown).toMatch(
+		/^canonical: https?:\/\/.+\/blog\/testing-ai-prompts-and-comparing-models-with-promptfoo$/m,
+	);
 	expect(markdown).toContain('## ');
 
 	const bitResponse = await request.get('/bits/http-files.md');
 	expect(bitResponse.ok()).toBeTruthy();
 	expect(bitResponse.headers()['content-type']).toContain('text/markdown');
+	expect(await bitResponse.text()).toMatch(/^canonical: https?:\/\/.+\/bits\/http-files$/m);
 });
 
 test('api catalog links to the openapi description', async ({ request }) => {
@@ -236,7 +243,7 @@ test('robots explicitly permits AI search crawlers', async ({ request }) => {
 test('articles connect author and website structured data', async ({ page }) => {
 	await page.goto('/blog/testing-ai-prompts-and-comparing-models-with-promptfoo');
 	const headerMargin = await page
-		.locator('main > header')
+		.locator('main > article > header')
 		.evaluate((header) => Number.parseFloat(getComputedStyle(header).marginBottom));
 	expect(headerMargin).toBeGreaterThanOrEqual(32);
 	const json = await page.locator('script[type="application/ld+json"]').textContent();
@@ -251,6 +258,13 @@ test('articles connect author and website structured data', async ({ page }) => 
 	expect(person?.sameAs).toContain('https://twitter.com/tim_deschryver');
 	expect(person?.award).toContain('Microsoft Most Valuable Professional');
 	expect(person?.knowsAbout).toEqual(expect.arrayContaining(['Agentic AI', 'Sociocracy 3.0']));
+	expect(person?.worksFor).toEqual(expect.objectContaining({ name: 'dotNET lab' }));
+	expect(person?.memberOf).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({ name: 'NgRx' }),
+			expect.objectContaining({ name: 'Angular Testing Library' }),
+		]),
+	);
 	expect(website?.publisher).toEqual({ '@id': person?.['@id'] });
 	expect(article?.author).toEqual({ '@id': person?.['@id'] });
 	expect(article?.isPartOf).toEqual({ '@id': website?.['@id'] });

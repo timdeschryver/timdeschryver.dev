@@ -1,4 +1,9 @@
-import { contentListItem, markdownPage, markdownResponse } from '#lib/markdown-pages.js';
+import {
+	contentListItem,
+	markdownPage,
+	markdownResponse,
+	topicLinks,
+} from '#lib/markdown-pages.js';
 import { publicUrl } from '#lib/variables.js';
 import { readPostSummaries } from '../blog/_posts';
 
@@ -20,6 +25,10 @@ export async function GET() {
 # Notes from building software
 
 Practical ideas, experiments, and lessons learned while working with .NET, Angular, and the tools around them.
+
+## Topic guides
+
+${topicLinks()}
 
 ## Articles
 

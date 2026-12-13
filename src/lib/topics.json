@@ -1,0 +1,114 @@
+[
+	{
+		"slug": "angular-testing-library",
+		"name": "Angular Testing Library",
+		"modified": "2026-12-12",
+		"description": "Test an Angular component the way someone uses it. Start with one visible interaction, then add inputs, outputs and HTTP requests as the component grows.",
+		"steps": [
+			{
+				"slug": "angular-testing-library-with-vitest",
+				"tip": "Render a counter, click its button and check the new value with Vitest."
+			},
+			{
+				"slug": "making-sure-youre-using-the-correct-query",
+				"tip": "Find the button by role and accessible name, even when its label spans several elements."
+			},
+			{
+				"slug": "using-the-new-bindings-api-to-test-angular-components-with-angular-testing-library",
+				"tip": "Supply a signal input, listen for an output and test two-way binding without a host component."
+			},
+			{
+				"slug": "introducing-angular-testing-library-zoneless",
+				"tip": "Switch an existing test to the zoneless package and see when Angular updates the view."
+			},
+			{
+				"slug": "writing-resilient-angular-component-tests-that-use-httpresource-with-httptestingcontroller",
+				"tip": "Use HttpTestingController to respond to the request and verify what appears on screen."
+			}
+		]
+	},
+	{
+		"slug": "ngrx",
+		"name": "NgRx",
+		"modified": "2026-12-12",
+		"description": "Follow a change through an Angular application, from the action a component dispatches to the state a selector reads. These examples focus on NgRx Store and Effects.",
+		"steps": [
+			{
+				"slug": "ngrx-creator-functions-101",
+				"tip": "Define an action, handle it in a reducer and let TypeScript infer the types."
+			},
+			{
+				"slug": "normalizing-state",
+				"tip": "Store a single copy of each entity and use IDs to represent relationships."
+			},
+			{
+				"slug": "parameterized-selectors",
+				"tip": "Build a selector that reads one entity by ID and see how memoization affects repeated lookups."
+			},
+			{
+				"slug": "polling-with-a-ngrx-effect",
+				"tip": "Move a recurring request into an effect so the component can concentrate on displaying the result."
+			},
+			{
+				"slug": "testing-an-ngrx-project",
+				"tip": "Choose what to test in isolation and when to exercise the feature through its component."
+			}
+		]
+	},
+	{
+		"slug": "playwright",
+		"name": "Playwright",
+		"modified": "2026-12-12",
+		"description": "Take a Playwright test from its first local run to a parallel CI workflow. Control the network, investigate failures and bring the results back into one report.",
+		"steps": [
+			{
+				"slug": "writing-your-first-playwright-test",
+				"tip": "Start with a user interaction and an assertion on what the browser displays."
+			},
+			{
+				"slug": "intercepting-http-requests-with-playwright",
+				"tip": "Control a response so you can reproduce a particular state on every run."
+			},
+			{
+				"slug": "the-different-retry-apis-from-playwright",
+				"tip": "Choose between retrying an assertion, polling a value and repeating a sequence of checks."
+			},
+			{
+				"slug": "using-playwright-test-shards-in-combination-with-a-job-matrix-to-improve-your-ci-speed",
+				"tip": "Split the suite across GitHub Actions jobs and compare the time spent installing and testing."
+			},
+			{
+				"slug": "merging-your-playwright-sharded-reports-into-a-single-html-report",
+				"tip": "Collect the partial reports and open one HTML report for the entire run."
+			}
+		]
+	},
+	{
+		"slug": "aspire",
+		"name": "Aspire",
+		"modified": "2026-12-12",
+		"description": "Run an ASP.NET Core API, an Angular frontend and their dependencies together. Start with a small AppHost and add services as the application needs them.",
+		"steps": [
+			{
+				"slug": "a-minimal-way-to-integrate-aspire-into-your-existing-project",
+				"tip": "Start the projects you already have from a single AppHost."
+			},
+			{
+				"slug": "running-a-production-like-local-environment-with-aspire",
+				"tip": "Use Azurite to exercise Azure Blob Storage locally and see how the connection changes for deployment."
+			},
+			{
+				"slug": "integrating-yarp-within-dotnet-aspire",
+				"tip": "Route browser requests to the right service through a YARP reverse proxy."
+			},
+			{
+				"slug": "fire-your-playwright-tests-on-demand-from-the-net-aspire-dashboard",
+				"tip": "Run a browser test against the running application directly from the Aspire dashboard."
+			},
+			{
+				"slug": "containerize-an-aspnet-core-bff-and-angular-frontend-using-aspire",
+				"tip": "Package the frontend and its ASP.NET Core backend together for deployment."
+			}
+		]
+	}
+]

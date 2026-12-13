@@ -1,14 +1,20 @@
+import { readFileSync } from 'node:fs';
+import type { ContentSummary } from '#mcp/content.js';
+import { extractFrontmatter } from '#lib/content.js';
+import { searchTerms } from '#lib/server/search-terms.js';
+import { guideSummaries } from '#lib/topics.js';
 import { readBits } from '../bits/_bits';
 import { readPostSummaries } from '../blog/_posts';
 
 export const prerender = true;
 
-// The index of all blog posts and bits, used by the WebMCP tools (src/lib/webmcp.ts) to search the content
+// The MCP server, A2A agent and WebMCP tools share this static search index.
 export async function GET() {
 	const [posts, bits] = await Promise.all([readPostSummaries(), readBits()]);
 	const index = {
-		posts: posts.map(({ metadata }) => summary(metadata)),
-		bits: bits.map(({ metadata }) => summary(metadata)),
+		guides: guideSummaries,
+		posts: posts.map(({ metadata }) => summary('blog', metadata)),
+		bits: bits.map(({ metadata }) => summary('bits', metadata)),
 	};
 
 	return new Response(JSON.stringify(index), {
@@ -18,18 +24,10 @@ export async function GET() {
 	});
 }
 
-function summary({
-	title,
-	slug,
-	description,
-	date,
-	tags,
-}: {
-	title: string;
-	slug: string;
-	description: string;
-	date: string;
-	tags: string[];
-}) {
-	return { title, slug, description, date, tags };
+function summary(
+	section: 'blog' | 'bits',
+	{ title, slug, description, date, tags }: ContentSummary,
+) {
+	const { content } = extractFrontmatter(readFileSync(`${section}/${slug}/index.md`, 'utf8'));
+	return { title, slug, description, date, tags, searchTerms: searchTerms(content) };
 }

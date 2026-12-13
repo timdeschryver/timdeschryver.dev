@@ -1,17 +1,28 @@
-// Reads the content index from the site's llms.txt
-// Keep this module free of dependencies, the site's unit tests import it to verify the llms.txt format
+// Shared by the static site and the Worker. Keep this module free of dependencies.
 
-export type ContentType = 'blog' | 'bit';
+export type ContentType = 'blog' | 'bit' | 'guide';
 
-export type ContentItem = {
-	type: ContentType;
-	slug: string;
+export type ContentSummary = {
 	title: string;
+	slug: string;
+	description: string;
+	date: string;
+	tags: string[];
+	searchTerms?: string[];
+};
+
+export type ContentIndex = {
+	posts: ContentSummary[];
+	bits: ContentSummary[];
+	// Older cached indexes predate topic guides.
+	guides?: ContentSummary[];
+};
+
+export type ContentItem = Omit<ContentSummary, 'tags'> & {
+	type: ContentType;
 	url: string;
 	markdownUrl: string;
-	date: string;
 	topics: string[];
-	description: string;
 };
 
 export type ContentQuery = {
@@ -22,15 +33,33 @@ export type ContentQuery = {
 };
 
 const sections: Record<string, ContentType> = {
+	'Topic guides': 'guide',
 	'Blog posts': 'blog',
 	'Developer bits': 'bit',
 };
+
+const paths = { blog: 'blog', bit: 'bits', guide: 'topics' } as const;
 
 // Matches the list items written by contentListItem (src/lib/markdown-pages.ts)
 const itemPattern =
 	/^- \[(?<title>(?:\\.|[^\\\]])+)\]\((?<markdownUrl>[^)\s]+\.md)\) \((?<date>\d{4}-\d{2}-\d{2}); (?:topics: (?<topics>[^)]*)|technical note)\): (?<description>.*)$/;
 
-const contentPathPattern = /^\/(?<section>blog|bits)\/(?<slug>[\w-]+?)(?:\.md)?\/?$/;
+const contentPathPattern = /^\/(?<section>blog|bits|topics)\/(?<slug>[\w-]+?)(?:\.md)?\/?$/;
+
+export function contentItems(
+	{ posts, bits, guides = [] }: ContentIndex,
+	siteUrl: string,
+): ContentItem[] {
+	function item({ tags, ...summary }: ContentSummary, type: ContentType): ContentItem {
+		const url = new URL(`/${paths[type]}/${summary.slug}`, siteUrl).href;
+		return { ...summary, type, topics: tags, url, markdownUrl: `${url}.md` };
+	}
+	return [
+		...guides.map((guide) => item(guide, 'guide')),
+		...posts.map((post) => item(post, 'blog')),
+		...bits.map((bit) => item(bit, 'bit')),
+	];
+}
 
 export function parseContentIndex(llmsTxt: string): ContentItem[] {
 	const items: ContentItem[] = [];
@@ -44,7 +73,7 @@ export function parseContentIndex(llmsTxt: string): ContentItem[] {
 
 		const groups = type && itemPattern.exec(line)?.groups;
 		const path = groups && contentPath(groups.markdownUrl);
-		if (!type || !groups || !path) continue;
+		if (!type || !groups || path?.section !== paths[type]) continue;
 
 		items.push({
 			type,
@@ -61,11 +90,32 @@ export function parseContentIndex(llmsTxt: string): ContentItem[] {
 	return items;
 }
 
+// Keep punctuation inside technical names such as .NET, C#, Node.js and @scope/package.
+const stopWords = new Set(
+	`a about all an and any are article articles be bit bits blog by can could do does explain explains find for from get give have how i in is it me my of on or post posts read search show some tell that the there this to use using what when where which who why with write written you your`.split(
+		' ',
+	),
+);
+
+export function keywords(query: string) {
+	const terms = new Set<string>();
+	for (const word of query.split(/\s+/)) {
+		const token = word.replace(/^[^\p{L}\p{N}.#+@]+|[^\p{L}\p{N}#+>]+$/gu, '');
+		const term = token.toLowerCase();
+		if (!term || stopWords.has(term)) continue;
+
+		// Match "components" against "component" without stemming API names like SearchProducts.
+		const plural = /^[A-Za-z][a-z]{2,}s$/.test(token) && !/(ss|us|is)$/.test(term);
+		terms.add(plural ? term.slice(0, -1) : term);
+	}
+	return [...terms];
+}
+
 export function searchContent(
 	items: ContentItem[],
 	{ query, type, topic, limit = 10 }: ContentQuery,
 ) {
-	const terms = query?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
+	const terms = keywords(query ?? '');
 
 	return items
 		.filter((item) => !type || item.type === type)
@@ -77,7 +127,7 @@ export function searchContent(
 		.map(({ item }) => item);
 }
 
-// Resolves a canonical or Markdown URL (or path) of a blog post or bit to the path of its Markdown version
+// Resolves a canonical or Markdown URL (or path) to the path of its Markdown version
 // Returns undefined for other URLs, so only the site's content is fetched
 export function markdownPath(urlOrPath: string, siteUrl: string) {
 	let url: URL;
@@ -97,20 +147,20 @@ function contentPath(url: string) {
 	return groups && { section: groups.section, slug: groups.slug };
 }
 
-// Title matches weigh more than topic matches, which weigh more than description matches
+// Count each keyword once, in its strongest field. Two distinct description matches
+// outweigh one word repeated in the title, tags, description and examples.
 function score(item: ContentItem, terms: string[]) {
 	const title = item.title.toLowerCase();
 	const topics = item.topics.map((t) => t.toLowerCase());
 	const description = item.description.toLowerCase();
-
-	return terms.reduce(
-		(total, term) =>
-			total +
-			(title.includes(term) ? 3 : 0) +
-			(topics.some((t) => t.includes(term)) ? 2 : 0) +
-			(description.includes(term) ? 1 : 0),
-		0,
-	);
+	let total = 0;
+	for (const term of terms) {
+		if (title.includes(term)) total += 5;
+		else if (topics.some((topic) => topic.includes(term))) total += 4;
+		else if (description.includes(term)) total += 3;
+		else if (item.searchTerms?.includes(term) || item.searchTerms?.includes(`${term}s`)) total++;
+	}
+	return total;
 }
 
 // Reverts the escaping of markdownText (src/lib/markdown-pages.ts)

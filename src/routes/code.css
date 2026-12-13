@@ -12,7 +12,9 @@
 }
 
 body > div > main > pre,
-body > div > main > div.code-group {
+body > div > main > div.code-group,
+body > div > main > :where(article.post) > pre,
+body > div > main > :where(article.post) > div.code-group {
 	grid-column: 1 / 4;
 	width: 100%;
 	max-width: 95ch;
@@ -21,7 +23,9 @@ body > div > main > div.code-group {
 
 @media (min-width: 1280px) {
 	body > div > main[data-segment*='blog/'] > pre,
-	body > div > main[data-segment*='blog/'] > div.code-group {
+	body > div > main[data-segment*='blog/'] > div.code-group,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > pre,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > div.code-group {
 		width: min(95ch, calc(100vw - 4rem));
 	}
 }

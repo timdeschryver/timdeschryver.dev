@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markdownPath, parseContentIndex, searchContent } from './content';
+import { contentItems, keywords, markdownPath, parseContentIndex, searchContent } from './content';
 
 const siteUrl = 'https://timdeschryver.dev';
 
@@ -26,6 +26,25 @@ const llmsTxt = `# Tim Deschryver
 
 describe('parseContentIndex', () => {
 	const items = parseContentIndex(llmsTxt);
+
+	it('produces the same canonical guide from the JSON and Markdown indexes', () => {
+		const guide = {
+			slug: 'ngrx',
+			title: 'NgRx guide',
+			description: 'Where to start with NgRx.',
+			date: '2026-12-12',
+			tags: ['NgRx'],
+		};
+		const index = contentItems({ guides: [guide], posts: [], bits: [] }, siteUrl);
+		const fallback = parseContentIndex(`## Topic guides
+- [NgRx guide](${siteUrl}/topics/ngrx.md) (2026-12-12; topics: NgRx): Where to start with NgRx.
+`);
+		expect(index).toEqual(fallback);
+		expect(searchContent(index, { type: 'guide', topic: 'ngrx' })).toMatchObject([
+			{ type: 'guide', url: `${siteUrl}/topics/ngrx`, markdownUrl: `${siteUrl}/topics/ngrx.md` },
+		]);
+		expect(searchContent(index, { type: 'blog' })).toEqual([]);
+	});
 
 	it('reads the blog posts and bits', () => {
 		expect(items.map((item) => [item.type, item.slug])).toEqual([
@@ -58,6 +77,32 @@ describe('parseContentIndex', () => {
 	});
 });
 
+describe('keywords', () => {
+	it('extracts distinct terms and simplifies ordinary plurals', () => {
+		expect(keywords('Which articles explain how to test Angular components?')).toEqual([
+			'test',
+			'angular',
+			'component',
+		]);
+		expect(keywords('Angular component components angular')).toEqual(['angular', 'component']);
+	});
+
+	it('keeps technical punctuation and API names ending in s', () => {
+		expect(keywords('Posts about .NET, C#, C++ and Node.js.')).toEqual([
+			'.net',
+			'c#',
+			'c++',
+			'node.js',
+		]);
+		expect(
+			keywords(
+				'Use @testing-library/angular/zoneless, SearchProducts() or test.describe.configure()?',
+			),
+		).toEqual(['@testing-library/angular/zoneless', 'searchproducts', 'test.describe.configure']);
+		expect(keywords('CSS class status')).toEqual(['css', 'class', 'status']);
+	});
+});
+
 describe('searchContent', () => {
 	const items = parseContentIndex(llmsTxt);
 
@@ -85,6 +130,28 @@ describe('searchContent', () => {
 			'testing-signals-with-angular-testing-library',
 		]);
 	});
+
+	it('rewards matching distinct question terms over repeating one in every field', () => {
+		const repeated = {
+			...items[0],
+			title: 'How do I use Angular in my app?',
+			topics: ['Angular'],
+			description: 'Angular',
+			searchTerms: ['angular'],
+		};
+		const specific = { ...items[1], title: 'Components', topics: [], description: 'Angular forms' };
+		expect(searchContent([repeated, specific], { query: 'How do I use Angular forms?' })).toEqual([
+			specific,
+			repeated,
+		]);
+	});
+
+	it('finds an API by name and ranks direct description matches first', () => {
+		const api = { ...items[1], searchTerms: ['searchproducts', 'signal'] };
+		expect(searchContent([api], { query: 'SearchProducts' })).toEqual([api]);
+		expect(searchContent([api], { query: 'SearchProducts()' })).toEqual([api]);
+		expect(searchContent([api, items[0]], { query: 'signal' })).toEqual([items[0], api]);
+	});
 });
 
 describe('markdownPath', () => {
@@ -93,12 +160,16 @@ describe('markdownPath', () => {
 		['https://timdeschryver.dev/blog/a-post.md', '/blog/a-post.md'],
 		['https://timdeschryver.dev/blog/a-post/', '/blog/a-post.md'],
 		['/bits/a-bit', '/bits/a-bit.md'],
+		['/topics/ngrx', '/topics/ngrx.md'],
+		['https://timdeschryver.dev/topics/playwright.md', '/topics/playwright.md'],
 	])('resolves %s to %s', (url, path) => {
 		expect(markdownPath(url, siteUrl)).toBe(path);
 	});
 
 	it.each([
 		'https://example.com/blog/a-post',
+		'https://example.com/topics/aspire',
+		'/topics/aspire/another-page',
 		'https://timdeschryver.dev/blog',
 		'https://timdeschryver.dev/blog/a-post/images/banner.webp',
 		'/blog/../llms.txt',

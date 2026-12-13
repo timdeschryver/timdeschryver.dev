@@ -101,6 +101,7 @@ test('browser back restores the blog overview scroll position', async ({ page })
 	await page.goto('/');
 	await page.getByRole('link', { name: 'BLOG', exact: true }).click();
 	await expect(page).toHaveURL('/blog');
+	await page.evaluate(() => document.activeViewTransition?.finished);
 
 	const articleLink = page.locator('main article > a').nth(40);
 	await articleLink.scrollIntoViewIfNeeded();
@@ -181,7 +182,7 @@ test('blog detail includes the author photo on mobile', async ({ page }) => {
 	});
 	expect(Math.abs(metadataCenterOffset)).toBeLessThan(1);
 
-	const titleCenterOffset = await page.locator('main > header h1').evaluate((title) => {
+	const titleCenterOffset = await page.locator('main > article > header h1').evaluate((title) => {
 		const titleBounds = title.getBoundingClientRect();
 		const headerBounds = title.parentElement!.getBoundingClientRect();
 		return titleBounds.top + titleBounds.height / 2 - (headerBounds.top + headerBounds.height / 2);

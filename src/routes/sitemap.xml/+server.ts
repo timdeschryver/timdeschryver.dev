@@ -1,5 +1,6 @@
 import { ISODate } from '#lib/formatters.js';
-import { variables } from '../../lib/variables';
+import { topics, hasTopic } from '#lib/topics.js';
+import { publicUrl } from '#lib/variables.js';
 import { readPosts } from '../blog/_posts';
 import { readBits } from '../bits/_bits';
 import { execFileSync } from 'node:child_process';
@@ -27,23 +28,32 @@ function generate(
 	const latestContentDate = latestDate([latestPostDate, latestBitDate]);
 	const nodes = [
 		{
-			loc: `${variables.basePath}`,
+			loc: publicUrl(),
 			date: latestDate([latestContentDate, gitLastModified('src/routes/+page.svelte')]),
 		},
+		...topics.map((topic) => ({
+			loc: publicUrl(`/topics/${topic.slug}`),
+			date: latestDate([
+				topic.modified,
+				...posts
+					.filter(({ metadata }) => hasTopic(metadata.tags, topic))
+					.map(({ metadata }) => metadata.modified || metadata.date),
+			]),
+		})),
 		...posts.map((post) => ({
-			loc: `${variables.basePath}/blog/${post.metadata.slug}`,
+			loc: publicUrl(`/blog/${post.metadata.slug}`),
 			date: ISODate(post.metadata.modified || post.metadata.date),
 		})),
 		...bits.map((bit) => ({
-			loc: `${variables.basePath}/bits/${bit.metadata.slug}`,
+			loc: publicUrl(`/bits/${bit.metadata.slug}`),
 			date: ISODate(bit.metadata.date),
 		})),
 		{
-			loc: `${variables.basePath}/bits`,
+			loc: publicUrl('/bits'),
 			date: latestBitDate,
 		},
 		{
-			loc: `${variables.basePath}/blog`,
+			loc: publicUrl('/blog'),
 			date: latestPostDate,
 		},
 	];

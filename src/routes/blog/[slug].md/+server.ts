@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import * as fs from 'node:fs';
 import { absolutizeMarkdownLinks } from '#lib/markdown-links.js';
+import { markdownResponse, withAttribution, withoutHeadingMarkers } from '#lib/markdown-pages.js';
 import { publicUrl } from '#lib/variables.js';
 import { readPostSummaries } from '../_posts';
 import type { EntryGenerator, RequestHandler } from './$types';
@@ -19,9 +20,10 @@ export const GET: RequestHandler = ({ params }) => {
 	}
 
 	const markdown = fs.readFileSync(filePath, 'utf-8');
-	return new Response(absolutizeMarkdownLinks(markdown, publicUrl(filePath)), {
-		headers: {
-			'Content-Type': 'text/markdown; charset=utf-8',
-		},
-	});
+	return markdownResponse(
+		withAttribution(
+			withoutHeadingMarkers(absolutizeMarkdownLinks(markdown, publicUrl(filePath))),
+			publicUrl(`/blog/${params.slug}`),
+		),
+	);
 };

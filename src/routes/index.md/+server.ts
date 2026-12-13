@@ -1,4 +1,4 @@
-import { markdownPage, markdownResponse } from '#lib/markdown-pages.js';
+import { markdownPage, markdownResponse, topicLinks } from '#lib/markdown-pages.js';
 import { publicUrl } from '#lib/variables.js';
 
 export const prerender = true;
@@ -29,6 +29,10 @@ I’m a software engineer who [writes](${publicUrl('/blog')}) about lessons lear
 ## Open source
 
 I’m an [open-source enthusiast](https://github.com/timdeschryver) and core team member of [NgRx](https://ngrx.io/) and [Angular Testing Library](https://testing-library.com/angular), contributing to their ongoing development and maintenance.
+
+## Topic guides
+
+${topicLinks()}
 
 ## Recognition
 

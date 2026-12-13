@@ -1,6 +1,12 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { publicUrl } from '#lib/variables.js';
+import {
+	contentItems,
+	searchContent as searchIndex,
+	type ContentIndex,
+	type ContentType,
+} from '#mcp/content.js';
 
 // Exposes the site's actions as tools to AI agents in the browser, see https://webmachinelearning.github.io/webmcp/
 // The API moved from navigator.modelContext to document.modelContext, browsers can expose either one
@@ -19,35 +25,27 @@ interface ModelContext {
 }
 
 type ToolInput = Record<string, unknown> | undefined;
-type ContentType = 'blog' | 'bit';
-type ContentSummary = {
-	title: string;
-	slug: string;
-	description: string;
-	date: string;
-	tags: string[];
-};
 
 const slugPattern = /^[\w-]+$/;
-let contentIndex: Promise<{ posts: ContentSummary[]; bits: ContentSummary[] }> | undefined;
+let contentIndex: Promise<ContentIndex> | undefined;
 
 const tools: ModelContextTool[] = [
 	{
 		name: 'search_content',
-		title: 'Search articles',
+		title: 'Search articles and guides',
 		description:
-			"Search Tim Deschryver's blog posts and developer bits (short technical notes) about .NET, Angular, testing, AI-assisted development, and developer tooling. Every keyword must match a tag, or be part of the title or description. Returns the matches, newest first.",
+			"Search Tim Deschryver's topic guides, blog posts and developer bits by relevance. Without a query, returns the most recent content.",
 		inputSchema: {
 			type: 'object',
 			properties: {
 				query: {
 					type: 'string',
 					description:
-						'Space-separated keywords, e.g. "angular testing". Leave it empty to list everything.',
+						'Keywords, an API name or a question, e.g. "How do I test Angular signal inputs?"',
 				},
 				type: {
 					type: 'string',
-					enum: ['all', 'blog', 'bit'],
+					enum: ['all', 'blog', 'bit', 'guide'],
 					description: 'The kind of content to search, defaults to all',
 				},
 				from: {
@@ -74,21 +72,21 @@ const tools: ModelContextTool[] = [
 	},
 	{
 		name: 'get_content',
-		title: 'Read an article',
+		title: 'Read an article or guide',
 		description:
-			'Get the full Markdown (including its front matter) of a blog post or developer bit. Omit the type and slug to read the blog post or bit that is currently open.',
+			'Get a topic guide, blog post or developer bit as Markdown with front matter. Omit both type and slug to read the current page.',
 		inputSchema: {
 			type: 'object',
 			properties: {
 				type: {
 					type: 'string',
-					enum: ['blog', 'bit'],
+					enum: ['blog', 'bit', 'guide'],
 					description: 'The kind of content',
 				},
 				slug: {
 					type: 'string',
 					pattern: slugPattern.source,
-					description: 'The slug of the blog post or bit, as returned by search_content',
+					description: 'The slug returned by search_content',
 				},
 			},
 			additionalProperties: false,
@@ -100,20 +98,20 @@ const tools: ModelContextTool[] = [
 		name: 'navigate',
 		title: 'Open a page',
 		description:
-			'Open a page of timdeschryver.dev in the browser: the home page (author profile), the blog overview (optionally filtered with a search query), the developer bits overview, or a specific blog post or bit.',
+			'Open the home page, the blog or developer bits overview, or a specific topic guide, blog post or developer bit.',
 		inputSchema: {
 			type: 'object',
 			properties: {
 				page: {
 					type: 'string',
-					enum: ['home', 'blog', 'bits', 'blog-post', 'bit'],
+					enum: ['home', 'blog', 'bits', 'blog-post', 'bit', 'guide'],
 					description: 'The page to open',
 				},
 				slug: {
 					type: 'string',
 					pattern: slugPattern.source,
 					description:
-						'The slug of the blog post or bit to open, required for the "blog-post" and "bit" pages',
+						'The slug returned by search_content, required for "blog-post", "bit" and "guide" pages',
 				},
 				query: {
 					type: 'string',
@@ -151,35 +149,30 @@ async function registerTool(
 }
 
 async function searchContent(input: Record<string, unknown>) {
-	const { posts, bits } = await loadContentIndex();
-	const type = input.type === 'blog' || input.type === 'bit' ? input.type : 'all';
-	const keywords = text(input.query).toLowerCase().split(/\s+/).filter(Boolean);
+	const index = await loadContentIndex();
+	const type = isContentType(input.type) ? input.type : undefined;
 	const from = Date.parse(text(input.from));
 	const to = Date.parse(text(input.to));
 	const limit =
 		typeof input.limit === 'number' ? Math.min(Math.max(Math.trunc(input.limit), 1), 100) : 10;
 
-	const content = [
-		...(type === 'bit' ? [] : posts.map((post) => ({ type: 'blog' as const, ...post }))),
-		...(type === 'blog' ? [] : bits.map((bit) => ({ type: 'bit' as const, ...bit }))),
-	];
-	const matches = content
-		.filter((item) => {
-			const date = Date.parse(item.date);
-			return (
-				matchesKeywords(item, keywords) &&
-				(Number.isNaN(from) || date >= from) &&
-				(Number.isNaN(to) || date <= to)
-			);
-		})
-		.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+	const content = contentItems(index, publicUrl()).filter((item) => {
+		const date = Date.parse(item.date);
+		return (Number.isNaN(from) || date >= from) && (Number.isNaN(to) || date <= to);
+	});
+	const matches = searchIndex(content, { query: text(input.query), type, limit: content.length });
 
 	return {
 		total: matches.length,
 		results: matches.slice(0, limit).map((item) => ({
-			...item,
-			url: publicUrl(contentPath(item.type, item.slug)),
-			markdownUrl: publicUrl(markdownPath(item.type, item.slug)),
+			type: item.type,
+			slug: item.slug,
+			title: item.title,
+			description: item.description,
+			date: item.date,
+			tags: item.topics,
+			url: item.url,
+			markdownUrl: item.markdownUrl,
 		})),
 	};
 }
@@ -190,7 +183,7 @@ async function getContent(input: Record<string, unknown>, signal?: AbortSignal) 
 	if (!response.ok) {
 		throw new Error(
 			response.status === 404
-				? `There is no ${type === 'blog' ? 'blog post' : 'bit'} with the slug "${slug}".`
+				? `There is no ${type === 'blog' ? 'blog post' : type} with the slug "${slug}".`
 				: `Failed to load "${slug}" (${response.status}).`,
 		);
 	}
@@ -216,13 +209,16 @@ async function navigate(input: Record<string, unknown>) {
 			await goto(resolve('/bits'));
 			break;
 		case 'blog-post':
-			await goto(resolve('/blog/[slug]', { slug: slugInput(input.slug) }));
-			break;
 		case 'bit':
-			await goto(resolve('/bits/[slug]', { slug: slugInput(input.slug) }));
+		case 'guide':
+			await goto(
+				contentPath(input.page === 'blog-post' ? 'blog' : input.page, slugInput(input.slug)),
+			);
 			break;
 		default:
-			throw new Error('The page must be one of "home", "blog", "bits", "blog-post", or "bit".');
+			throw new Error(
+				'The page must be one of "home", "blog", "bits", "blog-post", "bit" or "guide".',
+			);
 	}
 
 	return { url: location.href, title: document.title };
@@ -244,22 +240,13 @@ function loadContentIndex() {
 	return contentIndex;
 }
 
-function matchesKeywords({ title, description, tags }: ContentSummary, keywords: string[]) {
-	const lowerTitle = title.toLowerCase();
-	const lowerDescription = description.toLowerCase();
-	const lowerTags = tags.map((tag) => tag.toLowerCase());
-
-	return keywords.every(
-		(keyword) =>
-			lowerTags.includes(keyword) ||
-			lowerTitle.includes(keyword) ||
-			lowerDescription.includes(keyword),
-	);
+function isContentType(type: unknown): type is ContentType {
+	return type === 'blog' || type === 'bit' || type === 'guide';
 }
 
 function contentInput(input: Record<string, unknown>): { type: ContentType; slug: string } {
-	if (input.type !== 'blog' && input.type !== 'bit') {
-		throw new Error('The type must be "blog" or "bit".');
+	if (!isContentType(input.type)) {
+		throw new Error('The type must be "blog", "bit" or "guide".');
 	}
 	return { type: input.type, slug: slugInput(input.slug) };
 }
@@ -273,18 +260,21 @@ function slugInput(value: unknown) {
 }
 
 function currentContent(): { type: ContentType; slug: string } {
-	const [, section, slug] = location.pathname.match(/^\/(blog|bits)\/([\w-]+)\/?$/) ?? [];
+	const [, section, slug] = location.pathname.match(/^\/(blog|bits|topics)\/([\w-]+)\/?$/) ?? [];
 	if (!section || !slug) {
-		throw new Error('No blog post or bit is open, pass the type and slug of the content to read.');
+		throw new Error('No article or guide is open. Pass the type and slug of the content to read.');
 	}
+	if (section === 'topics') return { type: 'guide', slug };
 	return { type: section === 'blog' ? 'blog' : 'bit', slug };
 }
 
 function contentPath(type: ContentType, slug: string) {
+	if (type === 'guide') return resolve('/topics/[slug]', { slug });
 	return type === 'blog' ? resolve('/blog/[slug]', { slug }) : resolve('/bits/[slug]', { slug });
 }
 
 function markdownPath(type: ContentType, slug: string) {
+	if (type === 'guide') return resolve('/topics/[slug].md', { slug });
 	return type === 'blog'
 		? resolve('/blog/[slug].md', { slug })
 		: resolve('/bits/[slug].md', { slug });

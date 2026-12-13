@@ -26,7 +26,8 @@ export function serverCard(siteUrl: string) {
 	return {
 		$schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
 		...serverInfo,
-		description: 'Search and read the blog posts and developer bits of Tim Deschryver as Markdown',
+		description:
+			"Search and read Tim Deschryver's topic guides, blog posts and developer bits as Markdown",
 		websiteUrl: url('/'),
 		repository: {
 			url: 'https://github.com/timdeschryver/timdeschryver.dev',

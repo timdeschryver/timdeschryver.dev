@@ -42,20 +42,21 @@ function generate() {
 		skills: [
 			{
 				id: 'find-articles',
-				name: 'Find articles',
+				name: 'Find articles and guides',
 				description:
-					'Finds the blog posts and developer bits about a topic, and returns their title, publication date, summary, and link.',
+					'Finds topic guides, blog posts and developer bits and returns their title, date, summary and link.',
 				tags: ['search', 'blog', '.NET', 'Angular', 'testing', 'AI-assisted development'],
 				examples: [
+					'Find the Playwright guide',
 					'Which articles explain how to test Angular components?',
 					'Find posts about .NET Aspire',
 				],
 			},
 			{
 				id: 'read-article',
-				name: 'Read an article',
+				name: 'Read an article or guide',
 				description:
-					'Returns the full content of a blog post or developer bit as Markdown, including its front matter. Send its URL, as returned by find-articles.',
+					'Returns a topic guide, blog post or developer bit as Markdown, including its front matter. Send its URL as returned by find-articles.',
 				tags: ['blog', 'markdown', 'content'],
 				examples: [
 					`Read ${publicUrl('/blog/testing-ai-prompts-and-comparing-models-with-promptfoo')}`,

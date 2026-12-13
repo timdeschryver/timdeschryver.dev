@@ -1,9 +1,9 @@
-import { markdownPath, parseContentIndex, searchContent } from './content';
-import { fetchText, formatItem } from './site';
+import { markdownPath, searchContent } from './content';
+import { fetchContentIndex, fetchText, formatItem } from './site';
 
 // A stateless, read-only A2A agent (https://a2a-protocol.org/latest/specification/) over the JSON-RPC binding, routed at /a2a
 // The site publishes its Agent Card at /.well-known/agent-card.json (src/routes/.well-known/agent-card.json/+server.ts)
-// The agent doesn't use a model: a message with the URL of a blog post or bit returns it as Markdown (read-article),
+// The agent doesn't use a model: a message with an article or guide URL returns it as Markdown (read-article),
 // other messages search the content with the keywords of the message (find-articles)
 // It answers with a Message, it never creates tasks
 
@@ -180,7 +180,7 @@ async function sendMessage(params: unknown, siteUrl: string) {
 	if (!text) {
 		throw new A2AError(
 			errorCodes.contentTypeNotSupported,
-			'Send a question or the URL of a blog post or bit as a text part',
+			'Send a question or the URL of an article or guide as a text part',
 		);
 	}
 
@@ -205,35 +205,15 @@ async function answer(text: string, siteUrl: string) {
 		const markdown = await fetchText(new URL(read.path, siteUrl).href, false);
 		return (
 			markdown ??
-			`No blog post or bit found at ${read.url}. Ask for articles about a topic to find its URL.`
+			`No article or guide found at ${read.url}. Ask for content about a topic to find its URL.`
 		);
 	}
 
-	const items = parseContentIndex(await fetchText(new URL('/llms.txt', siteUrl).href));
+	const items = await fetchContentIndex(siteUrl);
 	const results = searchContent(items, {
-		query: keywords(text.replace(/https?:\/\/\S+/g, ' ')).join(' '),
+		query: text.replace(/https?:\/\/\S+/g, ' '),
 	});
 	return results.length ? results.map(formatItem).join('\n') : 'No content found.';
-}
-
-// Common words of a question that don't help to find content, e.g. "Which articles explain how to test Angular components?"
-const stopWords = new Set(
-	`a about all an and any are article articles be bit bits blog by can could do does explain explains find for from get give have how i in is it me my of on or post posts read search show some tell that the there this to using what when where which who why with write written you your`.split(
-		' ',
-	),
-);
-
-export function keywords(text: string) {
-	return (
-		text
-			.toLowerCase()
-			.split(/\s+/)
-			// Keeps the punctuation of terms like ".NET", "C#", and "Node.js"
-			.map((word) => word.replace(/^[^\p{L}\p{N}.#+]+|[^\p{L}\p{N}#+]+$/gu, ''))
-			.filter((word) => word && !stopWords.has(word))
-			// The terms are matched as substrings, without the plural "s" they match both forms (e.g. "components")
-			.map((word) => (/^\p{L}{3,}s$/u.test(word) ? word.slice(0, -1) : word))
-	);
 }
 
 function outputMode(acceptedOutputModes: unknown) {

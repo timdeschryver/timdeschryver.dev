@@ -301,7 +301,12 @@ body > div > *:not(footer, script) {
 		minmax(1.2rem, 1fr);
 }
 
-body > div > * > * {
+/* The content of a blog post is wrapped in an <article> that doesn't create a box of its own
+   (display: contents), so its children are still placed in the grid of <main>.
+   The selectors with `:where(article.post)` are the counterparts of the `main > ...` selectors
+   for that content, :where() keeps their specificity the same. */
+body > div > * > *,
+body > div > :where(main) > :where(article.post) > * {
 	grid-column: 2;
 }
 
@@ -310,7 +315,13 @@ body > div > main > figure,
 body > div > main > p:has(video),
 body > div > main > table,
 body > div > main > div.table-scroll,
-body > div > main > div.wide {
+body > div > main > div.wide,
+body > div > main > :where(article.post) > iframe,
+body > div > main > :where(article.post) > figure,
+body > div > main > :where(article.post) > p:has(video),
+body > div > main > :where(article.post) > table,
+body > div > main > :where(article.post) > div.table-scroll,
+body > div > main > :where(article.post) > div.wide {
 	grid-column: 1 / 4;
 	width: 100%;
 	max-width: 95ch;
@@ -318,7 +329,8 @@ body > div > main > div.wide {
 }
 
 @media (min-width: 1280px) {
-	body > div > main[data-segment*='blog/'] > *:not(header, aside) {
+	body > div > main[data-segment*='blog/'] > *:not(header, aside),
+	body > div > main[data-segment*='blog/'] > :where(article.post) > *:not(header, aside) {
 		transform: translateX(min(12.5vw, 11rem));
 	}
 
@@ -327,12 +339,19 @@ body > div > main > div.wide {
 	body > div > main[data-segment*='blog/'] > p:has(video),
 	body > div > main[data-segment*='blog/'] > table,
 	body > div > main[data-segment*='blog/'] > div.table-scroll,
-	body > div > main[data-segment*='blog/'] > div.wide {
+	body > div > main[data-segment*='blog/'] > div.wide,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > iframe,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > figure,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > p:has(video),
+	body > div > main[data-segment*='blog/'] > :where(article.post) > table,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > div.table-scroll,
+	body > div > main[data-segment*='blog/'] > :where(article.post) > div.wide {
 		width: min(95ch, calc(100vw - 4rem));
 	}
 }
 
-main > h1 {
+main > h1,
+main > :where(article.post) > h1 {
 	margin-top: var(--spacing);
 }
 
@@ -340,24 +359,32 @@ main > h2,
 main > h3,
 main > h4,
 main > h5,
-main > h6 {
+main > h6,
+main > :where(article.post) > h2,
+main > :where(article.post) > h3,
+main > :where(article.post) > h4,
+main > :where(article.post) > h5,
+main > :where(article.post) > h6 {
 	text-wrap: balance;
 }
 
 /* Long-form content (blog posts and bits): a clear heading scale, with more room above a
    heading than below it, so sections read as groups instead of evenly spaced blocks. */
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > h2 {
+:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > h2,
+main[data-segment^='blog/'] > article > h2 {
 	margin-top: 2.1em;
 	font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.85rem);
 }
 
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > h3 {
+:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > h3,
+main[data-segment^='blog/'] > article > h3 {
 	margin-top: 2em;
 	font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.45rem);
 	letter-spacing: -0.015em;
 }
 
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(h4, h5, h6) {
+:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(h4, h5, h6),
+main[data-segment^='blog/'] > article > :is(h4, h5, h6) {
 	margin-top: 1.8em;
 	font-size: 1.2rem;
 	letter-spacing: -0.01em;
@@ -365,7 +392,9 @@ main > h6 {
 
 /* Hanging markers: wrapped lines align with the text instead of running under the bullet. */
 :is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(ul, ol),
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(ul, ol) :is(ul, ol) {
+:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(ul, ol) :is(ul, ol),
+main[data-segment^='blog/'] > article > :is(ul, ol),
+main[data-segment^='blog/'] > article > :is(ul, ol) :is(ul, ol) {
 	padding-left: 1.4em;
 	list-style-position: outside;
 }
@@ -381,7 +410,8 @@ figure > figcaption {
 	text-align: center;
 }
 
-body > div > main > iframe {
+body > div > main > iframe,
+body > div > main > :where(article.post) > iframe {
 	height: 800px;
 }
 

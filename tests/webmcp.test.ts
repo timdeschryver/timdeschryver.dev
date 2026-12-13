@@ -47,6 +47,12 @@ test('searches and reads the content', async ({ page }) => {
 	});
 	expect(search.results[0].markdownUrl).toMatch(/\.md$/);
 
+	const api = (await execute(page, 'search_content', { query: 'SearchProducts' })) as {
+		results: { slug: string }[];
+	};
+	expect(api.results[0].slug).toBe('your-first-mcp-server-with-aspnet');
+	expect(api.results[0]).not.toHaveProperty('searchTerms');
+
 	const bits = (await execute(page, 'search_content', { type: 'bit', limit: 3 })) as {
 		total: number;
 		results: { type: string }[];
@@ -72,6 +78,57 @@ test('reads the open bit', async ({ page }) => {
 
 	const bit = (await execute(page, 'get_content')) as { type: string; slug: string };
 	expect(bit).toMatchObject({ type: 'bit', slug: 'http-files' });
+});
+
+test('ranks developer questions and applies the date filter before limiting results', async ({
+	page,
+}) => {
+	await page.goto('/');
+	await waitForTools(page);
+	const query = 'How do I use parameterized selectors in NgRx?';
+	const result = await execute(page, 'search_content', { query, type: 'blog', limit: 1 });
+	expect(result).toMatchObject({ results: [{ slug: 'parameterized-selectors' }] });
+	const filtered = (await execute(page, 'search_content', {
+		query,
+		type: 'blog',
+		from: '2019-01-01',
+		limit: 1,
+	})) as { results: { date: string }[] };
+	expect(filtered.results).toHaveLength(1);
+	expect(filtered.results[0].date >= '2019-01-01').toBe(true);
+});
+
+test('finds, opens and reads the same topic guide', async ({ page }) => {
+	await page.goto('/');
+	await waitForTools(page);
+	const search = await execute(page, 'search_content', {
+		query: 'Playwright',
+		type: 'guide',
+		limit: 1,
+	});
+	expect(search).toMatchObject({
+		results: [
+			{
+				type: 'guide',
+				slug: 'playwright',
+				url: expect.stringMatching(/\/topics\/playwright$/),
+				markdownUrl: expect.stringMatching(/\/topics\/playwright\.md$/),
+			},
+		],
+	});
+	const guide = await execute(page, 'get_content', { type: 'guide', slug: 'playwright' });
+	expect(guide).toMatchObject({
+		type: 'guide',
+		slug: 'playwright',
+		markdown: expect.stringContaining('## Where to start'),
+	});
+	await execute(page, 'navigate', { page: 'guide', slug: 'playwright' });
+	await expect(page).toHaveURL('/topics/playwright');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Playwright');
+	expect(await execute(page, 'get_content')).toEqual(guide);
+	await expect(execute(page, 'navigate', { page: 'guide', slug: '../blog' })).rejects.toThrow(
+		'A valid slug is required',
+	);
 });
 
 test('navigates to pages', async ({ page }) => {
