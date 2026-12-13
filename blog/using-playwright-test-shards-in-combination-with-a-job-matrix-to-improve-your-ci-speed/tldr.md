@@ -1,10 +1,10 @@
 ## Before
 
-![The initial workflow where all tests are run in a single job](./images/init.jpg)
+![The single test job takes 2m 02s.](./images/init.jpg)
 
 ## After
 
-![The refactored workflow contains an install job and a test job based on the shard matrix](./images/jobs.jpg)
+![The install job takes 12s, followed by two parallel shards of 27s and 40s.](./images/jobs.jpg)
 
 ```yml:playwright.yml
 name: Playwright Tests
@@ -21,11 +21,11 @@ jobs:
     name: 🔍 Install
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         id: cache-node-modules
         with:
           path: |
@@ -33,7 +33,7 @@ jobs:
           key: modules-${{ hashFiles('package-lock.json') }}
 
       - name: Cache Playwright binaries
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         id: cache-playwright
         with:
           path: |
@@ -46,7 +46,7 @@ jobs:
 
       - name: Install Playwright Browsers
         if: steps.cache-playwright.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps
+        run: npx playwright install
 
   test:
     name: 🧪 Test (${{ matrix.shard }}/${{ strategy.job-total }})
@@ -58,27 +58,30 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: |
             node_modules
           key: modules-${{ hashFiles('package-lock.json') }}
 
       - name: Cache Playwright
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('package-lock.json') }}
 
+      - name: Install system dependencies
+        run: npx playwright install-deps
+
       - name: Run Playwright tests
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: playwright-report-${{ matrix.shard }}_${{ strategy.job-total }}

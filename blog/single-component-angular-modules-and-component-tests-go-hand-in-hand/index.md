@@ -1,9 +1,10 @@
 ---
 title: Single Component Angular Modules and Component Tests go hand in hand
 slug: single-component-angular-modules-and-component-tests-go-hand-in-hand
-description: Say no to brittle tests with SCAMs
+description: A Single Component Angular Module (SCAM) keeps the component's dependencies in one place. Import the module in your test to reuse that setup.
 author: Tim Deschryver
 date: 2022-01-31
+modified: 2022-02-01
 tags: Angular, Testing, Angular Testing Library
 translations:
   - language: es
@@ -11,6 +12,8 @@ translations:
     author: Dany Paredes
     profile: https://twitter.com/danywalls
 ---
+
+If you're using standalone components, [the component itself can bring in its dependencies](../angular-standalone-components-and-angular-testing-library-make-component-tests-easier/index.md). The approach below is useful when your application still relies on NgModules.
 
 Writing a good test is not as simple as it sounds, it takes some guidance and practice to get it right.
 One of the key factors that make a good test stand out is the arrange (or setup) part.

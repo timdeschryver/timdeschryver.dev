@@ -4,6 +4,7 @@ slug: maybe-its-time-to-rethink-our-project-structure-with-dot-net-6
 description: Challenging the status quo with some thoughts on the new .NET Minimal Web API to keep code simple
 author: Tim Deschryver
 date: 2021-09-27
+modified: 2022-03-17
 tags: .NET, architecture, csharp, minimal api
 translations:
   - language: ru
@@ -19,7 +20,7 @@ This blog post came to life because seeing this new structure triggered some new
 
 Before we're getting to the details, let's first take a look at what the new API looks like.
 
-### What's a Minimal Web API
+### What's a Minimal Web API? {#whats-a-minimal-web-api}
 
 As the name hints at, a Minimal Web Api keeps things to a minimum and removes most of the ceremony code.
 To give an example, the `dotnet new web` command (using v6.0.100-rc.1) generates a new project with just a single `Program.cs` file.
@@ -186,7 +187,7 @@ To know the benefits of this structure, we need to take a closer look at the fil
 
 > The structure is similar to a separation in the Domain Layer, for example [Domain model structure in a custom .NET Standard Library](https://docs.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/net-core-microservice-domain-model)
 
-#### What is a module
+#### What is a module in a Minimal API project? {#what-is-a-module}
 
 A module consists of two parts, **its requirements and how it's consumed**.
 

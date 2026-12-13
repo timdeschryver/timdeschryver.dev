@@ -19,13 +19,13 @@ While the BFF handles the first layer of security, it's crucial to ensure that t
 As we've discussed in previous posts, the BFF pattern helps to centralize the handling of authentication and authorization, making it easier to manage security concerns. By using YARP, we can efficiently route requests from our BFF to downstream APIs while ensuring that the user's identity and permissions are correctly propagated.
 :::
 
-## How does service-to-service authentication work
+## How does service-to-service authentication work with a BFF? {#how-does-service-to-service-authentication-work}
 
 The BFF stores a cookie with user's session information, and this information needs to be passed down to the next API in the chain. However, we're not going to forward the cookie directly. Instead of forwarding the cookie, we will obtain the access token from the user's session using [OAuth 2.0 Token Exchange](https://datatracker.ietf.org/doc/html/rfc8693), and include the token in the Authorization header of the request towards the downstream API. This practice makes the setup scalable, and we're following the best practices for building API backends.
 
-## Why is an access token preferred
+## Why is an access token preferred over forwarding the cookie? {#why-is-an-access-token-preferred}
 
-But why do we add this overhead instead of forwarding the cookie directly? There are several reasons:
+There are several reasons:
 
 - The API remains stateless: By using access tokens, we can ensure that the downstream API remains stateless. This means that the API doesn't need to maintain any session state, which simplifies scaling and reduces complexity.
 - A token is more portable: Access tokens can be easily passed between different services and applications, while cookies are tied to a specific domain and may not be accessible by other services.

@@ -4,6 +4,7 @@ slug: common-and-easy-to-make-mistakes-when-youre-new-to-ngrx
 description: Writing and refactoring FizzBuzz in NgRx with maintainability in mind
 author: Tim Deschryver
 date: 2019-03-04T09:25:46.919Z
+modified: 2023-01-02
 tags: NgRx,Redux, Angular
 ---
 
@@ -13,7 +14,7 @@ In the first part of the post, we’ll be creating a new Angular project and we�
 
 The second part of the post will be used to refactor and reason about the implementation of the first part. The goal is to have a more maintainable code base.
 
-## What is FizzBuzz
+## What is FizzBuzz? {#what-is-fizzbuzz}
 
 Before we start, let’s get everyone up to speed with FizzBuzz. FizzBuzz is a task that prints out numbers incrementally starting from 1, if the number is divisible by three the number get replaced by the word fizz and if the number is divisible by five it gets replaced by buzz. If the number is divisible by both three and five, the word fizz buzz will be printed out.
 

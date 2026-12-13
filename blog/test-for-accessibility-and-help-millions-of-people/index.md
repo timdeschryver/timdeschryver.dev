@@ -19,7 +19,7 @@ This is my small contribution to raise the awareness about accessibility and I h
 
 This post does not contain tips and tricks nor a checklist to make your application accessible (e.g. use semantic HTML, don’t use divs for everything). We will not cover all cases, use this post as a starting point to make your applications (more) accessible.
 
-## What is accessible
+## What does accessible mean? {#what-is-accessible}
 
 Before we start let’s first define the term accessible. If you search for accessible on google, these are some few points that you’ll encounter:
 

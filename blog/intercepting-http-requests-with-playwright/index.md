@@ -3,6 +3,7 @@ title: Intercepting HTTP Requests with Playwright
 slug: intercepting-http-requests-with-playwright
 description: Intercepting HTTP requests is a useful feature, let's take a look at how you can intercept an HTTP request with Playwright and discuss some of the possibilities.
 date: 2022-11-29
+modified: 2023-01-17
 tags: Playwright, Testing
 ---
 
@@ -103,15 +104,14 @@ test('mock response with playwright', async ({ page }) => {
 });
 ```
 
-## What about mocking an HTTP error?
-
-Intercepting HTTP requests is powerful because it allows you to fully build the response of a request with the needed customizations for your needs.
-
-In the previous example, we've seen how to create a mocked response in which we set the body.
-Instead of returning a successful response, it's also possible to return an error response.
-Doing this is a quick and useful way to test the error handling of the application.
+## How do you mock an HTTP error with Playwright? {#what-about-mocking-an-http-error}
 
 To create a response that resulted in an error, we make use of the `route.abort` method.
+Doing this is a quick and useful way to test the error handling of the application.
+
+Intercepting HTTP requests is powerful because it allows you to fully build the response of a request with the needed customizations for your needs.
+In the previous example, we've seen how to create a mocked response in which we set the body.
+Instead of returning a successful response, it's also possible to return an error response.
 
 The result of the test below is that the application displays an error message because there went something wrong during the request.
 

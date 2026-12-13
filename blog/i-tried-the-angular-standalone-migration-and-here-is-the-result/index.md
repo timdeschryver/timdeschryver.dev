@@ -55,7 +55,7 @@ For the completeness of this migration, I also manually migrated some features t
 
 If you're not interested in the details, you can take a look at the migrated version on the [main](https://github.com/timdeschryver/ng-standalone-migration) branch (with manual changes between migration steps) or on the [after](https://github.com/timdeschryver/ng-standalone-migration/tree/after) branch (all migrations at once, and manual changes afterward).
 
-## Why you should migrate
+## Why should you migrate to Angular standalone components? {#why-you-should-migrate}
 
 I think you should migrate to the standalone components because it has a few benefits.
 

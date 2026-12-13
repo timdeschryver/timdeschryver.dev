@@ -11,7 +11,7 @@ Although OData exists for more than 10 years, I've only heard about it just earl
 During a session on the [dotNET YouTube channel](https://www.youtube.com/channel/UCvtT19MZW8dq5Wwfu6B0oxw), [Hassan Habib](https://twitter.com/hassanrezkhabib) talked about [What's new in OData: $compute](https://www.youtube.com/watch?v=VFunAvbrZeQ).
 This was my first introduction to OData, and I was immediately hooked, I had to try it out on my own.
 
-## What is OData
+## What is OData? {#what-is-odata}
 
 Taken from the [OData website](https://www.odata.org/), OData is described as:
 
@@ -337,7 +337,7 @@ ORDER BY [s].[LastName], [s].[ID]
 OFFSET @__TypedProperty_2 ROWS
 ```
 
-## How to add OData to your ASP.NET Web API
+## How do you add OData to your ASP.NET Web API? {#how-to-add-odata-to-your-aspnet-web-api}
 
 Ok, to be fair I haven't been totally honest with you.
 OData does require some lines of code to set it up.

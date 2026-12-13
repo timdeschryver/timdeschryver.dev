@@ -1,7 +1,7 @@
 ---
 title: Using Angular Testing Library with Test Harnesses
 slug: using-angular-testing-library-with-test-harnesses
-description: In most cases, I write tests for Angular components without using Test Harnesses, but finding the correct element(s) is not always straightforward. Here, Test Harnesses play a part in easily finding and interacting with those components that can't be queried. Using Test Harnesses is also a good practice into keeping your tests readable and resilient to changes.
+description: Use getByRole to find accessible controls. When a third-party component makes interactions difficult to express, use its test harness alongside Angular Testing Library.
 date: 2022-12-19
 tags: Angular, Testing, Angular Testing Library
 ---
@@ -18,6 +18,8 @@ Even for the components that live in your code base, it can be tricky to query t
 In this post, we go over the combination of [Angular Testing Library](https://testing-library.com/docs/angular-testing-library/intro/) and [Test Harnesses](https://material.angular.io/cdk/test-harnesses/overview) to make writing tests easier and enjoyable.
 
 ## Angular Testing Library `*ByRole` queries
+
+For a button, I first look at [its role and accessible name](../making-sure-youre-using-the-correct-query/index.md). That way the test still works when the component wraps the label in a new element.
 
 In comparison to CSS selectors to find HTML elements, using queries provided by Angular Testing Library makes it easier to find elements.
 Specifically, I want to highlight the `screen.*ByRole` queries because these provide the most value, and are also the most versatile to use.

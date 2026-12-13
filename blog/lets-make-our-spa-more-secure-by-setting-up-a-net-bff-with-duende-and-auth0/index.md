@@ -39,7 +39,7 @@ The BFF architecture solves both problems:
 - it doesn't expose the access token to the frontend application;
 - it doesn't rely on browser changes;
 
-### How the BFF architecture solves the security risks
+### How does the BFF architecture solve the security risks of a SPA? {#how-the-bff-architecture-solves-the-security-risks}
 
 Instead of the frontend application is responsible to handle the authentication process by communicating with the Identity Provider (and storing the access token), the BFF now becomes in charge of the authentication process.
 By using the Authorization Code flow with [Proof Key for Code Exchange (PKCE)](https://www.rfc-editor.org/rfc/rfc7636), the BFF architecture solves these security issues.
@@ -191,7 +191,7 @@ record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 }
 ```
 
-## What does this get us?
+## What does the Duende BFF setup get us? {#what-does-this-get-us}
 
 This setup gives us the most basic setup to secure your endpoints.
 Most of the implementation is using the built-in ASP.NET functionality to configure the authentication and to require that the user is authorized to access the weather forecast endpoint.

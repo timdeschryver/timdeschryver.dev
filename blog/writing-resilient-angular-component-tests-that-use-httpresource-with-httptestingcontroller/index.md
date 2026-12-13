@@ -1,8 +1,9 @@
 ---
 title: Writing resilient Angular Component tests (that use HttpResource) with HttpTestingController
 slug: writing-resilient-angular-component-tests-that-use-httpresource-with-httptestingcontroller
-description: What if I told you that after all this time, we've been writing Angular Component tests wrong? In this post I will show you the benefit of HttpTestingController to test Angular components that consume a backend API.
+description: Use HttpTestingController to flush the response to a component's HTTP request. The test can keep working when the service moves from an Observable to httpResource.
 date: 2025-03-31
+modified: 2025-04-01
 tags: Angular, Angular Testing Library
 ---
 

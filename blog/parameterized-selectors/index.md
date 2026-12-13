@@ -1,9 +1,10 @@
 ---
 title: Parameterized NgRx Selectors
 slug: parameterized-selectors
-description: NgRx Selectors with Props
+description: Wrap createSelector in a factory that takes an ID to select one entity from the NgRx Store. Each call creates a selector with its own memoization cache.
 author: Tim Deschryver
 date: 2018-05-07
+modified: 2021-06-18
 tags: NgRx, Redux, Angular, State
 ---
 
@@ -83,7 +84,7 @@ class CustomerComponent {
 }
 ```
 
-## What About Using Global Store State
+## Should you use global store state instead of a parameterized selector? {#what-about-using-global-store-state}
 
 While the above examples do provide an answer to the question on how to select a slice of the state based on a parameter, for me retrieving data from the store like this feels a bit dirty and I consider it a bad practice in most cases. In my opinion, it's better to persist this property in the global store. In our example, it would mean that the `id` parameter of the selected customer would be added to the global store.
 
@@ -158,6 +159,8 @@ class CustomerComponent {
   customer$ = this.store.select(customers.selectCurrentCustomer);
 }
 ```
+
+To check the result for different IDs, see [how I test NgRx selectors](../how-i-test-my-ngrx-selectors/index.md).
 
 ## That’s a wrap
 

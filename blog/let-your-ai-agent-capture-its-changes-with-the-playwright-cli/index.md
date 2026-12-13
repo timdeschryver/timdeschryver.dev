@@ -3,6 +3,7 @@ title: Let your AI agent capture its changes with the Playwright CLI
 slug: let-your-ai-agent-capture-its-changes-with-the-playwright-cli
 description: A picture is worth a thousand words, also when you're reviewing a pull request. In our project, the coding agent uses the Playwright CLI to record UI changes, verify them, and attach them to the pull request.
 date: 2026-10-22
+modified: 2026-10-24
 tags: AI, Playwright, Code Review
 ai: true
 ---
@@ -13,7 +14,7 @@ We moved that step to the agent. When a change affects the UI, the agent starts 
 
 In this blog post, I share why we're doing this, how the [Playwright CLI](https://github.com/microsoft/playwright-cli) makes it possible, and what it looks like in practice.
 
-## Why
+## Why let an AI agent capture screenshots and recordings of its changes? {#why}
 
 Our pull request template has a "Proof it works" section, where the author shows how they verified the change with screenshots and recordings. This gives reviewers something concrete to check and encourages authors to review their own work first.
 

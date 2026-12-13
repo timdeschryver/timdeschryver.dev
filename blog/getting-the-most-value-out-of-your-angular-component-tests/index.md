@@ -1,9 +1,10 @@
 ---
 title: Getting the most value out of your Angular Component Tests
 slug: getting-the-most-value-out-of-your-angular-component-tests
-description: How I write my Angular Component Tests with the Angular Testing Library.
+description: Start with a user interaction and check the visible result. These Angular Testing Library examples cover forms, asynchronous updates, directives and NgRx Store.
 author: Tim Deschryver
 date: 2021-07-06
+modified: 2022-01-31
 tags: angular, testing, Angular Testing Library
 translations:
   - language: es
@@ -335,6 +336,8 @@ In this example, the component uses a delay between the edit button click event 
 With `waitFor` we can wait till that happens.
 
 ## Bonus examples
+
+How do you test a page while it's loading? For an HTTP request, [flush a response with HttpTestingController](../writing-resilient-angular-component-tests-that-use-httpresource-with-httptestingcontroller/index.md) and check what appears. For an `@defer` block, [switch the view from loading to complete](../testing-deferrable-views-with-angular-testing-library/index.md) and check both states.
 
 ### Directives
 

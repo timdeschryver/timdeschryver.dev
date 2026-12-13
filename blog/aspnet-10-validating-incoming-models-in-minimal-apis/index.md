@@ -26,7 +26,7 @@ With Controllers, the validation feature is provided out of the box, but you nee
 With Minimal APIs, the validation feature is opt-in, and automatically validates the model state for you.
 If the model state is invalid, it returns a uniform [ProblemDetails](https://datatracker.ietf.org/doc/html/rfc7807) response with a 400 Bad Request status code.
 
-## How to start using Validation in Minimal APIs
+## How do you start using validation in ASP.NET Minimal APIs? {#how-to-start-using-validation-in-minimal-apis}
 
 To start using this feature, call the `AddValidation` method to register the validation services to the DI container.
 

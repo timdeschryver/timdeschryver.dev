@@ -56,7 +56,7 @@ public async Task CreateCustomer_WithValidData_Returns_CreatedResponse()
 While this works, it has its downsides...
 As mentioned before, the test is tightly coupled to the API's internal implementation.
 
-## Why Kiota
+## Why use Kiota for integration tests? {#why-kiota}
 
 To make the code within the test strongly typed, a better approach would be to use a generated API client that mirrors the API's structure and endpoints. This way, you can leverage the benefits of strong typing and avoid hardcoding routes and request structures. There are several tools available to generate API clients from an [OpenAPI specification](https://spec.openapis.org/oas/latest.html), such as [NSwag](https://github.com/RicoSuter/NSwag) and [Kiota](https://learn.microsoft.com/en-us/openapi/kiota/overview). In this post, I'll focus on Kiota, as I recently discovered it and found it had a better experience compared to other tools.
 

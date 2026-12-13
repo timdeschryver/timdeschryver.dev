@@ -4,6 +4,7 @@ slug: pattern-matching-examples-in-csharp
 description: Some basic and more advanced examples of pattern matching in C#.
 author: Tim Deschryver
 date: 2021-09-13
+modified: 2021-10-08
 tags: .NET, csharp, pattern-matching
 ---
 
@@ -11,9 +12,7 @@ My first experience with pattern matching was a few years ago when I was fiddlin
 
 I was happy to see that C# 7 introduced [the first version of pattern matching](https://devblogs.microsoft.com/dotnet/new-features-in-c-7-0/#pattern-matching), which was supporting the bare minimum. Because of my previous encounters with pattern matching, this was a bit of a let-down because it didn't have all the possibilities I was used to. Luckily, the release of C# 8 extended the pattern match syntax by supporting more features, which were further enhanced in C# 9, and it also seems like this trend is continuing in the upcoming versions of C#.
 
-### Why pattern matching
-
-So why am I excited about this?
+### Why use pattern matching in C#? {#why-pattern-matching}
 
 Everything that you can do with pattern matching is also possible without using it, but it won't look as good.
 Pattern matching can turn a complex if-else or switch statement into a compact block of code.

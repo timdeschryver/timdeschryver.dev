@@ -18,7 +18,7 @@ For example, think of a calendar where events are fetched from different service
 
 We could build this in multiple ways, but I prefer to use [parallel (or orthogonal) states](https://xstate.js.org/docs/guides/parallel).
 
-## Why use parallel states
+## Why use parallel states in XState? {#why-use-parallel-states}
 
 Within a parallel state machine, there are multiple active state nodes that live independently from each other.
 You can compare it to one big node that has multiple children, which are also single state machines.
@@ -40,7 +40,7 @@ In practice, this gives us the following state graph.
 In the image above, we can clearly see the different state nodes, `todoOne`, `todoTwo`, and `todoThree`.
 Each of these state nodes has its own state, we can see that `todoOne` and `todoTwo` are in the success state, while `todoThree` is still in the loading state. All of the events are also on the graph and how they transition to another state (going from one state to another).
 
-## How to create a parallel state machine
+## How do you create a parallel state machine in XState? {#how-to-create-a-parallel-state-machine}
 
 ### A small detour to machine models
 

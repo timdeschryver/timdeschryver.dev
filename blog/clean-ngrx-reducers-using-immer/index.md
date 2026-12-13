@@ -9,7 +9,7 @@ tags: NgRx, Redux, Angular
 
 This weeks post is inspired by another great [This Dot Media](https://www.thisdot.co/) event and the topic this time was state management. There was a small segment about Immer which I found interesting (video is linked at the bottom of this post), so I decided to give it a shot with NgRx.
 
-## Why Immer
+## Why use Immer in NgRx reducers? {#why-immer}
 
 Like the title says, Immer can **reduce the complexity** of reducers.
 

@@ -28,7 +28,7 @@ Once the telemetry connection is in place, the workflow is useful beyond the sch
 
 Because the task runs within the context of the application, it can point to the relevant code when it finds a problem. It can even suggest a possible solution.
 
-## Why a scheduled task?
+## Why run an AI task on a schedule? {#why-a-scheduled-task}
 
 On their own, none of the pieces are new. We could already query the telemetry via the Azure portal or using the Azure CLI, and we could already paste the results into a chat window to ask for a summary (you can easily copy a trace within Azure using the copy button). The missing piece was the schedule. It allows the task to run automatically on a set schedule. Of course, a schedule can also be created separately in a custom application, but it's nice to have it integrated into the AI tool itself, e.g. in Claude, Codex, or Copilot.
 
@@ -40,7 +40,7 @@ What makes the scheduled task interesting is how the pieces reinforce each other
 
 The daily application health report is a good example because it brings all three pieces together, and for me, it automates the work I was already doing manually.
 
-## What
+## What is a scheduled AI task? {#what}
 
 The idea is simple: run a prompt on a schedule, grant the agent access to the tools it requires to do its job, and turn this into an actionable report with key insights.
 
@@ -52,7 +52,7 @@ The task can run locally or in the cloud. A local task is useful when it needs a
 
 For my use case, the task runs locally. This makes it easy to use the existing Azure CLI login and the local configuration that is already available on my machine.
 
-## How
+## How do you create a scheduled AI task? {#how}
 
 ### Task creation
 

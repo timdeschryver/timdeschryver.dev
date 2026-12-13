@@ -1,8 +1,9 @@
 ---
 title: Testing AI prompts and comparing models with promptfoo
 slug: testing-ai-prompts-and-comparing-models-with-promptfoo
-description: Just like other software components, prompts benefit from tests that provide representative inputs to verify that the outputs meet the requirements. With promptfoo, you can test prompt behavior, compare models, and track output quality and keep runtime costs in check.
+description: Test prompts with promptfoo using deterministic and model-graded assertions. Compare models on the same inputs and track token usage, latency and cost.
 date: 2026-07-29
+modified: 2026-12-12
 tags: AI, Testing, Prompt Engineering, promptfoo
 ---
 
@@ -14,7 +15,7 @@ Not only changes to the prompt itself, but also changes to the model, or changin
 
 Just like other software components, prompts benefit from tests that provide representative inputs to verify that the outputs meet the requirements.
 
-## Why automate prompt testing
+## Why automate prompt testing? {#why-automate-prompt-testing}
 
 When an application uses only one prompt, it's manageable to test it manually and optimize it until the prompt produces the expected output for various scenarios.
 However, this process should be repeated when the prompt changes or when a different model is used.
@@ -37,7 +38,7 @@ This is critical to determine whether a cheaper model meets the same requirement
 
 Promptfoo also supports multiple providers, so you can compare models from different vendors within the same evaluation.
 
-## What can you test?
+## What can you test with promptfoo? {#what-can-you-test}
 
 With promptfoo, you can define prompts and create test cases for the given prompts.
 Each test case provides assertions that describe the expected output, and can include variables to add dynamic content to the prompt.
@@ -269,8 +270,7 @@ In the example above, the shared assertions are defined once under `defaultTest`
 
 Each text is evaluated against both models using the inherited and test-specific assertions, making it easy to compare output quality and cost across a broader set of inputs.
 
-You can also notice that Nunjucks variables can also be used in assertion values.
-In this exmaple, the `llm-rubric` assertion uses `{{text}}` to provide the grading model with the source message.
+You can also use Nunjucks variables in assertion values. Here the `llm-rubric` assertion uses `{{text}}` to provide the grading model with the source message.
 
 ## Load prompts and variables from files
 
@@ -514,11 +514,26 @@ The results can also be written to a standalone HTML file:
 pnpm exec promptfoo eval --output results.html
 ```
 
-This gives you the following results for the example evaluation.
+### Why do all models fail the same promptfoo test? <!-- omit in toc -->
 
-![Promptfoo's local web viewer compares the results for GPT-5.6 Luna and GPT-5.6 Sol side by side.](./images/image.png)
+When every model fails the same test case, the test itself is the first thing to check. In the run below, both models failed the first message because the test expected the wrong values, not because of what they returned.
 
-![The evaluation details show the result and reason for every assertion.](./images/image-1.png)
+Each message had four checks. Both models passed 11 of 12 assertions, but one failed check is enough to fail a case, which leaves 2 of 3 test cases passing.
+
+| Model        | Cases passed | Assertions passed | Total tokens |
+| ------------ | ------------ | ----------------- | ------------ |
+| GPT-5.6 Luna | 2 of 3       | 11 of 12          | 271          |
+| GPT-5.6 Sol  | 2 of 3       | 11 of 12          | 259          |
+
+![Both models fail the exact name check on the first message.](./images/image.png)
+
+The interesting part is in the **Evaluation** tab. The response had the right JSON structure, the grader found the name and email in the message, and the cost stayed within the limit. The second `is-json` assertion checked the actual values and reported `data/name must be equal to constant`.
+
+![The failing assertion expects foo bar and foo.bar@example.com for a message from Alex Johnson.](./images/image-1.png)
+
+The message says `Alex Johnson` and `alex.johnson@example.com`. In the screenshot, the test expects `foo bar` and `foo.bar@example.com`. The YAML and TypeScript examples above already use the values from the message.
+
+When two models fail on the same input, I check the expected values against the original message before changing the prompt. Three messages are enough to illustrate how to diagnose this failure, but too few to pick a model based on token usage.
 
 ## Conclusion
 

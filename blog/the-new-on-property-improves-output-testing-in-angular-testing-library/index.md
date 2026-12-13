@@ -1,12 +1,15 @@
 ---
 title: The new on property improves output testing in Angular Testing Library
 slug: the-new-on-property-improves-output-testing-in-angular-testing-library
-description: A quick look at the new `on` API to write output tests more intuitively and without workarounds.
+description: Use the on option in Angular Testing Library 17.1 to pass a spy to an output and verify the event that the component emits.
 date: 2024-07-25
+modified: 2026-12-12
 tags: Angular Testing Library, Angular, Testing
 ---
 
-The latest version of Angular Testing Library ([v17.1.0](https://www.npmjs.com/package/@testing-library/angular/v/17.1.0)) introduces a new API `on` that allows you to test the output of your components more easily. In this article, we'll take a look at how you can use this new method to enhance your output testing in Angular, and why it's a better alternative to the existing `componentOutputs` or `componentProperties` API.
+For a new test that uses Angular's `bindings` API, see [how to listen for an event with outputBinding](../using-the-new-bindings-api-to-test-angular-components-with-angular-testing-library/index.md#output-binding). The example below covers the earlier `on` API.
+
+Angular Testing Library [v17.1.0](https://www.npmjs.com/package/@testing-library/angular/v/17.1.0) introduced `on` to make it easier to test component outputs. Let's compare it with `componentOutputs` and `componentProperties`.
 
 :::note
 Thanks to [Suguru Inatomi (lacolaco)](https://x.com/laco2net) who started this by creating an issue, and [S. Mumenthaler](https://github.com/mumenthalers) for the implementation. 🏆

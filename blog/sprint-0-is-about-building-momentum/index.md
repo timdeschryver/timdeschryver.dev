@@ -36,7 +36,7 @@ Over the past decade, new tools and frameworks have reduced the upfront effort r
 
 That gives us an opportunity to build a feature, learn from how it's used, and adjust our decisions as we go.
 
-## Why momentum matters
+## Why does momentum matter in Sprint Zero? {#why-momentum-matters}
 
 A project starts with the most uncertainty. We don't fully know the domain yet, and as mentioned earlier, the requirements are based on assumptions. Decisions made upfront are made with the least amount of knowledge. While this might not seem like much, it can all add up to a higher cost later on.
 
@@ -44,7 +44,7 @@ I like to build the features in front of, or even better, together with, stakeho
 
 Momentum also builds trust. When stakeholders see progress early, the conversation shifts away from instructions and technical details, toward the why: why we're building the software, who we're building it for, and how it delivers value. These are more interesting and valuable discussions to have. Instead of "us versus them", we're figuring it out together.
 
-## How we can build momentum in Sprint Zero
+## How can we build momentum in Sprint Zero? {#how-we-can-build-momentum-in-sprint-zero}
 
 AI helps us deliver value from the very first sprint. The team sets the direction: understanding the problem, deciding on the overall shape of the system, and keeping the code easy to change. With that guidance in place, the team hands off the implementation details to the agent. The team then verifies that the result aligns with its technical and functional vision: how the system is designed, what it should do, and the value it should deliver.
 

@@ -9,17 +9,17 @@ tags: NgRx, Redux, Angular
 
 _A quick look at state normalization._
 
-## Why
+## Why normalize state? {#why}
 
 - **No data duplication**, it will reduce the possibility of inconsistent data.
 - **Faster data access**, no more iterating over arrays or nested objects.
 - **Easier object-to-data mapping**, there is a loose coupling between entities.
 
-## What
+## What is a normalized state? {#what}
 
 A normalized state is a way to store (organize) data. With this way each entity type will have its own place in the store, so that there is only a **single point of truth**. This practice is the recommended way to organize data in a Redux application as you can read in the [Redux recipes](https://redux.js.org/recipes/structuring-reducers/normalizing-state-shape).
 
-## How
+## How do you normalize state? {#how}
 
 - Each entity type will be stored separately, no more nested objects.
 - Store an entity as an object, with the id as key.

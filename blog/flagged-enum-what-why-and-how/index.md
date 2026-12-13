@@ -7,7 +7,7 @@ date: 2020-02-24T07:23:12.657Z
 tags: Angular, TypeScript
 ---
 
-## Why
+## Why use a flagged enum? {#why}
 
 The [TypeScript docs](https://www.typescriptlang.org/docs/handbook/enums.html) define enums as follows:
 
@@ -79,7 +79,7 @@ enum Days {
 const selectedDays = Days.Monday | Days.Wednesday; // 5
 ```
 
-## How
+## How do you work with a flagged enum in TypeScript? {#how}
 
 To work with these values, we make use of [bitwise operators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_Operators).
 

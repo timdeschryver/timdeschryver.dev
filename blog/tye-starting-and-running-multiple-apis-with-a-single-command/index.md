@@ -4,6 +4,7 @@ slug: tye-starting-and-running-multiple-apis-with-a-single-command
 description: Using Tye to run your local development environment.
 author: Tim Deschryver
 date: 2022-05-30
+modified: 2022-06-01
 tags: .NET, Angular, DeveloperExperience, Tye
 ---
 
@@ -141,7 +142,7 @@ Navigate to `http://localhost:8000` to open the dashboard.
 
 ![The Tye dashboard displaying all running services.](./images/dashboard.jpg)
 
-## How to debug services
+## How do you debug services started with Tye? {#how-to-debug-services}
 
 Without using Tye, you probably started the API service manually by clicking on the `Start` button.
 Doing this automatically hooked the debugger to the spawned process.

@@ -1,131 +1,82 @@
 ---
 title: Angular Testing Library with Vitest
 slug: angular-testing-library-with-vitest
-description: Because of the Vitest plugin provided by Analog it just takes a few steps and minutes to test your Angular components with Angular Testing Library.
+description: New Angular CLI projects already run Vitest with ng test. Add Angular Testing Library to render a component, click a button and assert what changed on screen.
 date: 2024-07-30
+modified: 2026-12-12
 tags: Angular, Angular Testing Library, Testing
 ---
 
-Because I got asked about it a few times, I decided to write a short article about how to use Angular Testing Library with Vitest.
-The short and simple answer is, that it just works.
-**_You can use Angular Testing Library with Vitest without any issues._**
+## How do you use Vitest in Angular? {#how-to-use-vitest-in-angular}
 
-## What is Angular Testing Library
+If you create an application with the [Angular CLI](https://angular.dev/guide/testing), you can run `ng test` straight away. New projects use Vitest by default. If your application still uses Karma, follow [Angular's migration guide](https://angular.dev/guide/testing/migrating-to-vitest) first.
 
-If you are not familiar with Angular Testing Library, here is a short introduction:
-(Angular) Testing Library is a set of utilities that allows you to test (Angular) components in a way that is more similar to how the components are used by the end users. It provides a set of utilities that encourage you to write tests that focus on the behavior of your components, rather than the implementation details.
-
-Testing Library is not a test runner and doesn't require any specific test runner to work.
-It works with any test runner that has a DOM implementation.
-This means that you can use the Angular Testing Library with any test runner that has a DOM implementation, including Jest, Jasmine, and Vitest as well.
-
-## Why Vitest
-
-[Vitest](https://vitest.dev/) is a new test runner designed to be fast and extensible.
-It is built on top of [Vite](https://vitejs.dev/), which is/becoming the de-facto standard for development.
-Vite is exciting because it is fast, extensible (through plugins), and has a great developer experience.
-
-Because of these reasons, there's an increasing interest in the Vite ecosystem for building/serving code and Vitest for testing.
-
-## How to use Vitest in Angular
-
-:::info
-Official (experimental) support for Vitest in Angular is [available](https://angular.dev/guide/testing/unit-tests) from version 20. This means you don't need to use AnalogJS as a bridge anymore.
-:::
-
-To use Vitest with Angular you can use [AnalogJS](https://analogjs.org/) as a bridge between Angular and Vitest.
-[Brandon Roberts](https://twitter.com/brandontroberts) already wrote a great article "Faster testing with Angular and Vitest ⚡️" about how to use AnalogJS with Angular and Vitest, so I won't go into the details here.
-You can find the article on [dev.to](https://dev.to/brandontroberts/faster-testing-with-angular-and-vitest-274n).
-You can also take a look at the [AnalogJS documentation](https://analogjs.org/docs/features/testing/vitest) for more information.
-
-First, you need to install AnalogJS package in your Angular project:
-
-```bash
-npm install @analogjs/platform --save-dev
-```
-
-Then you can run the schematic to set up the Vitest plugin for your Angular project:
-
-```bash
-ng generate @analogjs/platform:setup-vitest
-```
-
-This does all of the heavy lifting for you.
-After that, you're good to go to run your tests with Vitest:
-
-```bash
-npm run test
-```
+Vitest runs the tests. Angular Testing Library helps you interact with the component through the DOM. I like this combination because I can change how a component works internally and keep the same test as long as a user can still interact with it in the same way.
 
 ## Bringing in Angular Testing Library
 
-As I mentioned before, Angular Testing Library works with any test runner that has a DOM implementation.
-This includes Vitest, so you can use Angular Testing Library with Vitest without any issues.
+The example below was tested with Angular 22.1.6 and Angular Testing Library 19.4.2.
 
-To use Angular Testing Library with Vitest, you need to install the Angular Testing Library package:
-
-```bash
-ng add @testing-library/angular
-```
-
-Optionally, but recommended, you can also install the `user-event` and `jest-dom` packages.
-The former provides a set of utilities for simulating user events.
-Though the latter has "jest" in its name, it also provides a set of custom testing matchers that are compatible with Vitest.
+Install Angular Testing Library and its DOM dependency. I also use `user-event` to interact with the component and `jest-dom` for assertions such as `toHaveTextContent`.
 
 ```bash
-npm install @testing-library/user-event @testing-library/jest-dom --save-dev
+npm install --save-dev @testing-library/angular @testing-library/dom @testing-library/user-event @testing-library/jest-dom
 ```
 
-Then you can use Angular Testing Library in your tests:
+Here's a counter that displays the current count in the button's label.
 
-```ts:example.spec.ts
-import { expect, test } from 'vitest'
-import { render, screen } from '@testing-library/angular';
+```ts [file=counter.ts]
+import { Component, signal } from '@angular/core';
+
+@Component({
+	template: `<button (click)="increment()">Count {{ count() }}</button>`,
+})
+export class Counter {
+	count = signal(0);
+
+	increment() {
+		this.count.update((value) => value + 1);
+	}
+}
+```
+
+The test clicks the button and checks that its label changes. For a zoneless application, I use the [zoneless entry point](../introducing-angular-testing-library-zoneless/index.md).
+
+```ts [file=counter.spec.ts]
+import { expect, test } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { render, screen } from '@testing-library/angular/zoneless';
 import userEvent from '@testing-library/user-event';
-import HomeComponent from './index.page';
+import { Counter } from './counter';
 
-test('counter click increments the count', async () => {
-  const user = userEvent.setup();
-  await render(HomeComponent)
-  const button = screen.getByRole('button', {name: /count 0/i});
+test('clicking the button increments the count', async () => {
+	const user = userEvent.setup();
+	await render(Counter);
+	const button = screen.getByRole('button', { name: /count 0/i });
 
-  await user.click(button);
+	await user.click(button);
 
-  expect(button).toHaveTextContent(/count 1/i);
+	expect(await screen.findByRole('button', { name: /count 1/i })).toHaveTextContent('Count 1');
 });
 ```
 
-That's it! You can now use Angular Testing Library with Vitest to test your Angular components.
-
 ### Add the jest-dom matchers
 
-To use the `jest-dom` matchers, include an import to `@testing-library/jest-dom/vitest` to the test setup file.
+The example imports `@testing-library/jest-dom/vitest` in the spec. To share those matchers across tests, move that import to a setup file and add the file to the [test target's setupFiles option](https://angular.dev/guide/testing).
 
-```ts{2}:test-setup.ts
-import '@analogjs/vitest-angular/setup-zone';
-import '@testing-library/jest-dom/vitest';
+## Existing projects using AnalogJS
 
-import {
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting,
-} from '@angular/platform-browser-dynamic/testing';
-import { getTestBed } from '@angular/core/testing';
+When I first wrote this post I used [AnalogJS](https://analogjs.org/docs/features/testing/vitest) to run Vitest. If your project already uses Analog, keep its test runner configuration. The same counter test works with that setup. In a project using Zone.js, import `render` and `screen` from `@testing-library/angular`.
 
-getTestBed().initTestEnvironment(
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting()
-);
+To add the Analog integration to an existing Angular CLI workspace, replace `my-app` with the project name in `angular.json` and run the [Analog setup schematic](https://analogjs.org/docs/features/testing/vitest).
+
+```bash
+npm install --save-dev @analogjs/vitest-angular
+ng generate @analogjs/vitest-angular:setup --project my-app
 ```
 
-## What about NX?
+## How do you run Angular tests with Vitest in an Nx workspace? {#what-about-nx}
 
-For now, you can apply the same steps to an Angular project that's using [NX](https://nx.dev/).
+If your Nx workspace already has a Vitest target, use that target to run the spec. Otherwise, the [Analog setup generator for Nx](https://analogjs.org/docs/features/testing/vitest) can configure the test runner for an individual project.
 
-In the future, this will become easier because [Younes Jaaidi](https://x.com/yjaaidi) has cooked up a [Pull Request](https://github.com/nrwl/nx/pull/27311) to add support for Vitest. This will make the manual steps that we've covered unnecessary, as it will set up Vitest automatically for you using its schematics.
-
-## Conclusion
-
-In this article we've seen that it just takes a few steps to integrate Vitest in your Angular project.
-After that, you can use Angular Testing Library to test your Angular components without any concerns or issues.
-
-For an example repository including a small example, see the repository [with a default Angular application with Vitest](https://github.com/timdeschryver/vitest-angular-testing-library) or [with an Analog application](https://github.com/timdeschryver/AnalogAngularTestingLibrary).
+For the original setup, see [Brandon Roberts' walkthrough](https://dev.to/brandontroberts/faster-testing-with-angular-and-vitest-274n) and my examples [with the Angular CLI](https://github.com/timdeschryver/vitest-angular-testing-library) and [with Analog](https://github.com/timdeschryver/AnalogAngularTestingLibrary).

@@ -1,9 +1,10 @@
 ---
 title: Good testing practices with 🦔 Angular Testing Library
 slug: good-testing-practices-with-angular-testing-library
-description: The Angular Testing Library provides utility functions to interact with Angular components, in the same way as a user would. This brings more maintainability to our tests, gives us more confidence that our component does what it's supposed to do, and it improves the accessibility which is better for our users. All these benefits, plus you'll see that it's fun to write tests in this way.
+description: Test a feedback form with Angular Testing Library. Find controls by role and name, simulate a user's choices and verify the submitted values.
 author: Tim Deschryver
 date: 2019-10-03T13:00:00.000Z
+modified: 2021-05-31
 tags: Angular, Testing, Angular Testing Library
 translations:
   - language: es
@@ -136,6 +137,8 @@ Now, this test works.
 
 ## Queries
 
+I usually start with [a query by role and accessible name](../making-sure-youre-using-the-correct-query/index.md). For example, `screen.getByRole('button', { name: /submit/i })` finds the submit button even if its label is split across multiple elements.
+
 The `render` function returns a [`RenderResult`](https://testing-library.com/docs/angular-testing-library/api#renderresult) object which contains utility functions to test the component.
 
 You'll notice that we test components in a similar way just as an an end-user would do.
@@ -180,6 +183,8 @@ it('should render the form', async () => {
 ```
 
 ## Setting `@Input()` and `@Output()` properties
+
+For newer tests, see [how to supply inputs and listen for outputs with Angular's bindings API](../using-the-new-bindings-api-to-test-angular-components-with-angular-testing-library/index.md). The feedback form below uses the original `componentProperties` option.
 
 With the component rendered, the next step is to provide the needed `@Input()` and `@Output()` properties.
 To assign these properties, we can use `componentProperties` from the `RenderOptions`.

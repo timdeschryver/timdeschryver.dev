@@ -36,7 +36,7 @@ When you have added the token to your settings, go back to your post and you can
 
 ![Image showing how to publish to dev.to](https://raw.githubusercontent.com/timdeschryver/new-blog-post/master/other/publish-dev-to.png)
 
-## Why
+## Why did I create a dev.to extension for VSCode? {#why}
 
 I created this extension to get familiar with VSCode extensions.
 

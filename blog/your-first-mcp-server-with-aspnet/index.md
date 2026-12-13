@@ -1,19 +1,20 @@
 ---
 title: Your first MCP server with ASP.NET
 slug: your-first-mcp-server-with-aspnet
-description: Learn how to query your application's data using natural language by building an ASP.NET MCP server.
+description: To expose tools over HTTP in ASP.NET, use WithHttpTransport(), register tools with WithToolsFromAssembly() or WithTools<CatalogTools>(), and map /mcp with MapMcp(). This example lets an AI client search a product catalog.
 date: 2026-06-25
+modified: 2026-11-14
 tags: .NET, ASP.NET, AI, MCP
 ---
 
-## What and Why
+## What is MCP and why create your own MCP server? {#what-and-why}
 
 The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) gives AI clients a standardized way to connect with external tools outside of the chat window's context. These tools can come in different flavors, most commonly they read from external systems to enrich a prompt with structured data.
 
 > MCP (Model Context Protocol) is an open-source standard for connecting AI applications to external systems.
 
-Creating your own MCP server allows you to expose your application's data and logic to AI clients. This seemless integration lets you interact with your application in a more natural way, using natural language instead of technical API calls. If you're already leveraging AI, it also automates certain tasks, e.g. instead of manually copy-pasting data into a prompt to provide context, the client can call an MCP tool to automatically retrieve the relevant information it needs.
-If your tool allows schedudeled tasks, the AI client can also call your tool to perform actions on your behalf.
+Creating your own MCP server allows you to expose your application's data and logic to AI clients. This integration lets you interact with your application in a more natural way, using natural language instead of technical API calls. If you're already leveraging AI, it also automates certain tasks, e.g. instead of manually copy-pasting data into a prompt to provide context, the client can call an MCP tool to automatically retrieve the relevant information it needs.
+If your tool allows scheduled tasks, the AI client can also call your tool to perform actions on your behalf.
 
 With ASP.NET you can create your custom MCP tools using the [`ModelContextProtocol.AspNetCore` NuGet package](https://www.nuget.org/packages/ModelContextProtocol.AspNetCore/).
 
@@ -21,7 +22,7 @@ In this post, we'll build a small HTTP-based MCP tool that exposes a search tool
 
 TLDR: writing an MCP tool is almost identical to building a regular web API endpoint, but it uses the MCP SDK to handle the request and response format for you.
 
-## When to use it
+## When should you build an MCP server? {#when-to-use-it}
 
 Instead of building a traditional (UI) application, you can build an MCP server to expose the internals of your application directly to AI clients. This allows you to leverage the power of AI models to interact with your application. In other words, it gives your prompt a window into your application, so it can retrieve data and perform actions on your behalf.
 
@@ -119,7 +120,7 @@ To test the server, start your application with `dotnet run`.
 dotnet run
 ```
 
-### How it translates a prompt to a request
+### How does an MCP client translate a prompt to a request? {#how-it-translates-a-prompt-to-a-request}
 
 When the MCP client connects to our server, it asks the server the tools that are available.
 In this case it connects to the `Catalog` server and it discovers the product search tool (`search_products`).

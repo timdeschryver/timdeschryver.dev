@@ -3,6 +3,7 @@ title: 'New in Entity Framework 7: Bulk Operations with ExecuteDelete and Execut
 slug: new-in-entity-framework-7-bulk-operations-with-executedelete-and-executeupdate
 description: Exploring the new `ExecuteDelete` and `ExecuteUpdate` methods that were introduced in Entity Framework.
 date: 2022-08-16
+modified: 2022-08-27
 tags: .NET, entity framework, sql
 ---
 
@@ -11,9 +12,8 @@ This feature came to my attention from a [tweet](https://twitter.com/julielerman
 
 https://twitter.com/julielerman/status/1557743067691569156
 
-## Why
+## Why use ExecuteDelete and ExecuteUpdate in Entity Framework 7? {#why}
 
-So why is this feature needed if we already can update and delete entities?
 The key word here is performance. This is a theme that has been on the top of the list when it comes to new EF versions, and this time it is no different.
 
 The added methods improve the performance in multiple ways.

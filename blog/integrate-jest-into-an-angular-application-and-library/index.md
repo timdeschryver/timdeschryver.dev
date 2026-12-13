@@ -4,10 +4,11 @@ slug: integrate-jest-into-an-angular-application-and-library
 description: Follow me in this play-by-play guide and let's integrate Jest within your Angular project!
 author: Tim Deschryver
 date: 2018-08-15T09:20:53.786Z
+modified: 2023-04-14
 tags: Angular, Testing, Jest, Library
 ---
 
-## Why Jest
+## Why use Jest in an Angular project? {#why-jest}
 
 - Sensible faster; parallelized test runs
 - Snapshot testing; to make sure your UI does not change unexpectedly
@@ -17,7 +18,7 @@ tags: Angular, Testing, Jest, Library
 - Built in code coverage
 - Personally I also like that I don’t need a browser in order to run my tests
 
-## What is Jest
+## What is Jest? {#what-is-jest}
 
 > Zero configuration testing platform
 

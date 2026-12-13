@@ -23,7 +23,7 @@ In short, EF lets you focus more on the business logic of your application.
 However, and this could be because I'm a SQL lover, I'm still a fan of writing SQL queries myself.
 This is something that EF didn't support, until now.
 
-## How to write raw SQL queries
+## How do you write raw SQL queries with Entity Framework 8? {#how-to-write-raw-sql-queries}
 
 To write a raw SQL query with EF 8, you can use the `SqlQuery<TResult>` or `SqlQueryRaw<TResult>` methods.
 Both methods return the `IQueryable<TResult>` type.
@@ -58,7 +58,7 @@ Then install the prerelease version of Entity Framework:
 You're good to go now to play with the new raw SQL queries for unmapped types feature.
 :::
 
-## Why raw SQL queries are important
+## Why are raw SQL queries important in Entity Framework? {#why-raw-sql-queries-are-important}
 
 Does this mean that I'm going to write all my queries manually from now on?
 No, not really.

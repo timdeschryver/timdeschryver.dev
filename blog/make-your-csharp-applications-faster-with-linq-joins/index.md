@@ -4,6 +4,7 @@ slug: make-your-csharp-applications-faster-with-linq-joins
 description: If you don't watch out your C# application might suddenly perform badly. As a solution, we can limit the number of operations with a LINQ Join.
 author: Tim Deschryver
 date: 2020-03-09T07:29:01.542Z
+modified: 2021-09-13
 tags: .NET, csharp, LINQ, performance
 ---
 
@@ -90,7 +91,7 @@ var customersWithPreference =
 
 Both of the LINQ examples don't only perform better, but they also make the **intentions more clear** in my opinion.
 
-## Why it does perform better
+## Why does a LINQ join perform better? {#why-it-does-perform-better}
 
 As pointed on out in a [reddit thread](https://www.reddit.com/r/csharp/comments/ffshqo/make_your_csharp_applications_faster_with_linq/), it isn't LINQ that's making this faster.
 

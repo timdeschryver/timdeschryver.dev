@@ -16,7 +16,7 @@ Code coverage tells you which code has been executed during a test and how many 
 
 I use code coverage as a tool, as a last check to verify that the code is ready. It can discover edge cases we haven't thought of and it can make poorly written code visible.
 
-## How to
+## How do you generate code coverage with Jest? {#how-to}
 
 My current go-to test framework is [Jest](https://jestjs.io), and this framework has code coverage built in. To generate the code coverage of your project, you can use the `--collectCoverage` flag.
 

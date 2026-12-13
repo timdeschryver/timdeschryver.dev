@@ -125,7 +125,7 @@ We were surprised by this exception, as accessing `.Value` just works for nullab
 For example, if the `Id` property was a nullable `Guid` type instead of the strongly-typed ID `PersonId`, the same query would just execute correctly.
 To work around this issue we wanted to know how Entity Framework works, as this could help us to solve the encountered issue.
 
-## How EF translates C# to SQL
+## How does Entity Framework translate C# to SQL? {#how-ef-translates-c-to-sql}
 
 Entity Framework is open-source, so we can look at how it handles the translation of expressions.
 

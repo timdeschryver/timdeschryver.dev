@@ -1,7 +1,7 @@
 ---
 title: Testing Deferrable Views with Angular Testing Library
 slug: testing-deferrable-views-with-angular-testing-library
-description: Let's expore the new API's of Angular Testing Library (v14.5.0) to see how we can easily test deferrable views.
+description: Render an Angular @defer block in its loading and complete states with Angular Testing Library and check which content the user sees.
 date: 2023-11-16
 tags: Angular Testing Library, Angular, Testing
 ---

@@ -129,7 +129,7 @@ The component becomes part of your application architecture.
 
 With agentic AI, you can also iterate on this API faster. You can ask an agent to inspect existing usage, identify inconsistencies, suggest a simpler API, and update all call sites. That kind of refactoring used to be tedious. It still requires review, but it is no longer as expensive.
 
-## How to make it work
+## How do you make your own component library work? {#how-to-make-it-work}
 
 You can build your own component library from scratch, or use a code distribution platform to pull in the source code of existing components. But this doesn't affect the core principles of how to make it work. The most important part is clear ownership over the components.
 
@@ -192,7 +192,7 @@ These are exactly the areas where a custom component library can become risky if
 
 A valid approach is to combine AI assistance with established accessibility primitives, automated tests, manual verification, and code review.
 
-## Where AI agents help most
+## Where do AI agents help most with a component library? {#where-ai-agents-help-most}
 
 Agentic AI is useful because component libraries contain a lot of work that is structured and well-defined.
 It's also something very common across many teams, which means that the agent has enough training data to learn from, and enough context to understand the patterns.
@@ -209,7 +209,7 @@ For example, a coding agent can help to:
 - align similar components with the same conventions;
 - scan for inconsistent usage across the application.
 
-### How to set up the agent for success
+### How do you set up an AI agent for success with a component library? {#how-to-set-up-the-agent-for-success}
 
 To improve the quality and consistency of the output, it is important to provide the agent with enough context and constraints.
 If you want to use AI agents to help build a component library, define the rules first.
@@ -221,7 +221,7 @@ AI agents are much more useful when they are constrained. A clear set of convent
 
 With this in place, when you ask the agent to create a new component, it has a target to follow, improving the overall quality and consistency of the generated code.
 
-## When not to build your own
+## When should you not build your own component library? {#when-not-to-build-your-own}
 
 Even with AI agents, building your own component library is not always the right choice.
 

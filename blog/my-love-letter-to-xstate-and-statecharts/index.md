@@ -17,7 +17,7 @@ What appealed to me in XState is that it felt familiar and as a nice extra, the 
 At first, I saw it as a declarative redux store, a store with a guard at the door to keep malicious types out of the store, instead of a store where the door is always wide open.
 The only difference that was visible was that there were no reducers. With XState (or state machines in general), state is modified through transitions. The idea is slightly different, but the result remains the same, a new state. Now, after some proof of concepts I want to share what I like about XState.
 
-## Why I like XState
+## Why use XState? {#why-i-like-xstate}
 
 - Harder to introduce "invalid" state
 - Thinking about state and state transitions is the first step to build (part of) an application, it forces you think about the logic before writing code

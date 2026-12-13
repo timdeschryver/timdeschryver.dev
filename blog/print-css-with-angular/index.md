@@ -18,7 +18,7 @@ In this article, we'll take a look at the observations we made.
 > - [How To Set Up A Print Style Sheet](https://www.smashingmagazine.com/2011/11/how-to-set-up-a-print-style-sheet/)
 > - [A Guide To The State Of Print Stylesheets In 2018](https://www.smashingmagazine.com/2018/05/print-stylesheets-in-2018/)
 
-## How can Angular help
+## How can Angular help with print CSS? {#how-can-angular-help}
 
 If you're using Angular, there's a good chance that you're using a component-based architecture.
 We can use this architecture to our advantage. Instead of creating one big print stylesheet with some selectors, which becomes unmanageable complex when you have to support multiple printable pages. We can move some of the layout back to the components.

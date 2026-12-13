@@ -16,18 +16,16 @@ There are other possibilities to test a specific scenario, but they all come at 
 - Expose create, update, and delete functions to be able to set up a specific test, with the consequence you end up with **"backdoor" functions in an API**. To be able to run specific test cases you will write more code (and have more maintenance) to be able to test your code. By exposing these functions there's a possibility they make it to production where they can become harmful if someone finds these backdoor functions
 - Because it can be hard/time-consuming to test a specific scenario, **some tests will not be written**
 
-## Why
+## Why reseed your database with Cypress? {#why}
 
-But what do we gain by reseeding the database?
-
-Well, we can write **isolated test cases**, this has the benefit that each test case:
+We can write **isolated test cases**, this has the benefit that each test case:
 
 - is scoped to a specific test case
 - can run individually
 - is fast and easy to use
 - is reliable
 
-## How
+## How do you reseed your database with Cypress? {#how}
 
 ### Creating the task
 

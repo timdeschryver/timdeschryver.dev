@@ -4,6 +4,7 @@ slug: how-i-test-my-ngrx-selectors
 description: Let us explore which methods I'm using to test my NgRx selectors.
 author: Tim Deschryver
 date: 2018-06-25T12:52:24.995Z
+modified: 2021-10-26
 tags: NgRx, Redux, Angular
 ---
 
@@ -40,7 +41,7 @@ In this post I’m going to show you how I test my selectors by putting the sele
 }
 ```
 
-## What exactly is a selector
+## What exactly is an NgRx selector? {#what-exactly-is-a-selector}
 
 A selector is a [pure function](https://medium.com/javascript-scene/master-the-javascript-interview-what-is-a-pure-function-d1c076bec976) that takes the state as an argument and returns a slice of the store state. You can see the selectors in an application as queries to retrieve slices of store state. Besides using selectors inside your components it is also possible to re-use selector functions inside other selectors.
 

@@ -3,6 +3,7 @@ title: Running a production-like local environment with Aspire
 slug: running-a-production-like-local-environment-with-aspire
 description: Prevent integration surprises in production by using Aspire to run local dependencies in a consistent, production-like setup, with Azure Blob Storage and Azurite as a practical example.
 date: 2026-05-20
+modified: 2026-06-09
 tags: .NET, Aspire, Azure
 ---
 
@@ -36,7 +37,7 @@ That can lead to surprises later on, when the code interacts with the real depen
 Because these workarounds were often implemented in an ad-hoc way within the application, they also added complexity to the codebase. It could even lead to accidental mistakes causing a big impact if gone wrong, where local environments accidentally hit production integrations, for example during debugging sessions.
 Or the other way around, when code running in production is not using the production systems.
 
-## Where Aspire helps
+## Where does Aspire help with a production-like local environment? {#where-aspire-helps}
 
 Aspire gives you a way to describe your application and its dependencies from one place: the `AppHost`.
 
@@ -238,7 +239,7 @@ builder.Build().Run();
 In this version, the API still uses the same connection name: `blob-storage`.
 If you're unsure about the environment variable name that is used, you can look at the Aspire dashboard, or check the documentation of the integration you're using to see how it configures the information for the consuming projects.
 
-## Why this is useful
+## Why is a production-like local environment with Aspire useful? {#why-this-is-useful}
 
 The main benefit is not that Aspire magically removes all environment differences. You still have to make choices about how close your local environment is to production, and there are always going to be some trade-offs.
 

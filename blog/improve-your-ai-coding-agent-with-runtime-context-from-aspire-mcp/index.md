@@ -6,7 +6,7 @@ date: 2026-05-07
 tags: .NET, AI, Aspire
 ---
 
-## Why AI coding agents need runtime context
+## Why do AI coding agents need runtime context? {#why-ai-coding-agents-need-runtime-context}
 
 A coding agent is as good as the context you provide it. With Aspire MCP, you can give your AI coding agents context from your running system, enabling them to make better, well-informed suggestions.
 
@@ -31,7 +31,7 @@ Aspire orchestrates your distributed environment and gives you a structured way 
 AI agents add another layer on top of this.
 While agents already help us write, understand, and maintain code and documentation, they can do much more when they have access to the right context (information). Instead of just looking at the source code, they can also inspect the runtime behavior of the system and make more informed suggestions. This is where OpenTelemetry and Aspire come in. They already have the context that AI agents need to understand the behavior of the system, resulting in more useful assistance.
 
-## What becomes possible
+## What becomes possible when an AI agent has runtime context? {#what-becomes-possible}
 
 This means that instead of manually investigating logs, traces, and metrics to understand the behavior of the system, or manually debugging the application, you can ask your AI agent to do it for you.
 
@@ -52,7 +52,7 @@ It can often go one step further: after identifying a likely issue, it can sugge
 [Aspire MCP](https://aspire.dev/get-started/aspire-mcp-server/) is a local MCP server exposed by Aspire.
 MCP is a protocol that lets AI tools communicate with external systems in a structured way. In our case, the external system is the Aspire application model.
 
-### How to enable Aspire MCP
+### How do you enable Aspire MCP? {#how-to-enable-aspire-mcp}
 
 To install the Aspire MCP server, click on the MCP icon in the top right corner of the Aspire dashboard, and follow the instructions to install the MCP server. Once installed, you can enable it for your application.
 
@@ -64,7 +64,7 @@ You can also run the following command in your terminal to install the MCP serve
 aspire agent init
 ```
 
-### What your agent can inspect
+### What can your AI agent inspect with Aspire MCP? {#what-your-agent-can-inspect}
 
 When the MCP server is enabled, your AI code agent can use the [exposed tools](https://aspire.dev/get-started/aspire-mcp-server/#tools), such as reading the available resources, logs, and traces, enabling it to perform better.
 

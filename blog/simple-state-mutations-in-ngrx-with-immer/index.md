@@ -19,7 +19,7 @@ Unlike NgRx, NGXS isn’t using reducers, but it relies on decorators and depend
 
 Also, NGXS just hit 1000 starts on [GitHub](https://github.com/ngxs/store)!
 
-## Why Immer
+## Why use Immer in NGXS? {#why-immer}
 
 Immer can **simplify** the way we edit state.
 

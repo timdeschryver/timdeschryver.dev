@@ -1,7 +1,7 @@
 ---
 title: Angular standalone components and Angular Testing Library make component tests easier
 slug: angular-standalone-components-and-angular-testing-library-make-component-tests-easier
-description: Standalone components give you a better foundation to build on, as your Angular component becomes less affected by its internals. It doesn't matter if the component has its own template, or if it's using child components. This makes your test cases less brittle than before with Angular Modules. To interact with the component we're still using the Angular Testing Library because it provides useful utilities to interact and query the component.
+description: Render a standalone component with Angular Testing Library to reuse its imports. You can then extract child components without repeating their dependencies in the test.
 date: 2023-02-27
 tags: Angular Testing Library, Angular, Testing
 ---

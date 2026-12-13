@@ -27,7 +27,7 @@ I'm also always worried about accidentally connecting to the wrong instance, let
 
 A better approach is to use [TestContainers](https://www.testcontainers.com/).
 
-## Why TestContainers
+## Why use TestContainers? {#why-testcontainers}
 
 From the [TestContainers website](https://www.testcontainers.com/), this is how they describe themselves:
 
@@ -248,12 +248,12 @@ public class CustomerApiTests(CustomerApiWebApplicationFactory WebAppFactory)
 You can notice that the test has more assertions (one to create the customer, one to retrieve it) compared to a unit test, but I prefer this as it covers the flow just by the external ports of the application.
 This prevents us from testing the internal implementation details, which I strongly want to avoid.
 
-## What about the CI pipeline?
+## Can you run TestContainers tests in a CI pipeline? {#what-about-the-ci-pipeline}
+
+Yes, just as with a local development environment, the only requirement is that the machine running the tests has Docker installed and running. Luckily, most hosted CI agents (including Azure DevOps, and GitHub) already have Docker installed, so you don't have to worry about it. If you're using self-hosted agents, make sure to install Docker on the machine.
 
 Your test suite becomes self-contained when you replace all external systems with test containers.
 This makes it effortless to run these tests anywhere, including your CI pipeline.
-
-Just as with a local development environment, the only requirement is that the machine running the tests has Docker installed and running. Luckily, most hosted CI agents (including Azure DevOps, and GitHub) already have Docker installed, so you don't have to worry about it. If you're using self-hosted agents, make sure to install Docker on the machine.
 
 ## Conclusion
 

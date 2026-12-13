@@ -71,7 +71,7 @@ Resulting in buggy applications where errors are swallowed, or where the users s
 For projects that also handle the unhappy path, it can be hard to enforce an agreed-upon way of handling requests throughout the codebase.
 All of this leads to a bad experience, in the worst case, this leads to frustrated users, damaging the reputation of your application and the team.
 
-### Why `resource` provides a solution
+### Why does Angular's `resource` make it easier to handle request states? {#why-resource-provides-a-solution}
 
 As I've mentioned before, the `resource` method just doesn't simply return the data from the server, instead, the `resource` method returns a [`ResourceRef` object](https://angular.dev/api/core/ResourceRef).
 This object contains details about the request and the response in a single object.
@@ -79,7 +79,7 @@ This object contains details about the request and the response in a single obje
 To read the response, you can use the `value()` Signal.
 Additionally, `ResourceRef` also provides properties to create a good UI, such as the request state ([`ResourceStatus`](https://angular.dev/api/core/ResourceStatus)) and the error when the request has failed. It also adds useful methods to access all of this information, which makes it developer-friendly.
 
-### How you can use `resource` to improve the user experience
+### How can you use `resource` to improve the user experience? {#how-you-can-use-resource-to-improve-the-user-experience}
 
 Now that we have an understanding of how to fetch data using the `resource` method, let's see how it can improve the user experience of your application.
 

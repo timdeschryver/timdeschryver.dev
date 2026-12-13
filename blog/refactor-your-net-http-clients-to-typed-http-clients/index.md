@@ -3,6 +3,7 @@ title: Refactor your .NET HTTP Clients to Typed HTTP Clients
 slug: refactor-your-net-http-clients-to-typed-http-clients
 description: A summary of why and how you should refactor your HTTP clients to the typed HTTP client version in .NET.
 date: 2023-05-23
+modified: 2023-05-24
 tags: .NET, refactor
 ---
 
@@ -61,7 +62,7 @@ app.Run();
 
 Now that we know the possible problems to keep in mind, and we've seen the initial code, let's look at the improvements we can make.
 
-### Why having a Singleton is not the solution
+### Why is a singleton HttpClient not the solution? {#why-having-a-singleton-is-not-the-solution}
 
 The first solution that probably comes up is to not new up an `HttpClient` instance but to use a single instance (a singleton) for the lifetime of your application.
 

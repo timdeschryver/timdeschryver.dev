@@ -1,41 +1,30 @@
 ---
 title: Using Playwright test shards in combination with a job matrix to improve your CI speed
 slug: using-playwright-test-shards-in-combination-with-a-job-matrix-to-improve-your-ci-speed
-description: Utilizing a matrix within your GitHub workflow to create a "test shard matrix" is a major improvement to your CI. This practice can cut the time in half (or better) to run your Playwright test suite.
+description: Run Playwright shards in parallel with a GitHub Actions matrix. In this example, sharding and caching reduced the estimated time for the longest sequence of jobs from 122 to 52 seconds.
 author: Tim Deschryver
 date: 2022-05-23
+modified: 2026-12-12
 tags: DevOps, CI/CD, Playwright, GitHub Actions, testing
 ---
 
-Using the test sharding technique means that the test suite is separated into multiple chunks (shards).
-This can drastically improve the execution time when the different shards are tested simultaneously.
-To accomplish this, the test shards need to be distributed to different machines.
+To run a [Playwright](https://playwright.dev/) suite faster on GitHub Actions, split it into groups of tests called shards and run each shard in a separate job. A job matrix lets you write the steps once and vary the shard number.
 
-In this post, we'll specifically take a look at how to shard your [Playwright](https://playwright.dev/) test suite.
-To take full advantage of the test shards, we're also configuring a GitHub Workflow to run these tests in parallel during a CI run.
+In my demo, running two jobs in parallel cut the longest job from 122 to 86 seconds. I'll also show when sharing an installation between jobs is worth the extra setup.
 
 ## Shards in Playwright
 
-Playwright supports the [shard feature](https://playwright.dev/docs/test-parallel#shard-tests-between-multiple-machines) by using the `shard` option that can be passed via the CLI when you run the test command.
-Test sharding with Playwright is especially useful when the test suite is run against multiple browsers or devices.
+Use [Playwright's `--shard` option](https://playwright.dev/docs/test-sharding) to split the test suite. For example, `--shard=1/2` runs the first of two groups of tests. Start the second group on another runner with `--shard=2/2`.
 
-Let's say you run your Playwright tests against two different browsers.
-By default, the test command runs the same tests against the two browsers.
-But, by partitioning the workflow into two shards, we get:
-
-- one shard to run the test suite against browser one;
-- the other shard to run the same test suite against the second browser;
-
-As an example. let's take a look at the following commands.
-While passing the `shard` option to the `test` command, the first number (numerator) represents the shard to run, and the second number (denominator) is the amount of shards in which the test suite is split.
+By default, Playwright distributes test files across shards. With `fullyParallel: true`, it can distribute individual tests. To select a specific browser, use the corresponding Playwright project.
 
 ```bash
-# run against browser one
+# run the first shard
 npx playwright test --shard=1/2
   Running 25 tests using 1 worker, shard 1 of 2
   25 passed (17s)
 
-# run against browser two
+# run the second shard
 npx playwright test --shard=2/2
   Running 25 tests using 1 worker, shard 2 of 2
   25 passed (19s)
@@ -43,59 +32,57 @@ npx playwright test --shard=2/2
 
 When the above commands are translated into a GitHub Workflow, we get the following result.
 
-```yml{13-17}
+```yml{14-18}
 jobs:
   test:
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
 
-    - name: Run Playwright tests (1/2)
-      run: npx playwright test --shard=1/2
+      - name: Run Playwright tests (1/2)
+        run: npx playwright test --shard=1/2
 
-    - name: Run Playwright tests (2/2)
-      run: npx playwright test --shard=2/2
+      - name: Run Playwright tests (2/2)
+        run: npx playwright test --shard=2/2
 ```
 
-![The initial workflow where all tests are run in a single job](./images/init.jpg)
+![The single test job takes 2m 02s.](./images/init.jpg)
 
 ## GitHub Workflow Jobs
 
-Simply using test shards doesn't change anything in comparison to the normal test command.
-The tests are sharded but are still run in serial, one after each other.
-To take advantage of the test shards, these test shards must be run in parallel.
+Both commands above run on the same runner, so the second shard waits for the first one to finish. Move each command into its own job and GitHub Actions can run them in parallel when two runners are available.
 
-To run multiple tasks in parallel, the GitHub or Azure DevOps workflow needs to be divided into jobs.
-In the example below, two jobs are created and each job runs its shard.
-
-```yml{14-15,29-30}
+```yml{15-16,31-32}
 jobs:
   test-one:
     name: 🧪 Test (1/2)
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
 
-    - name: Run Playwright tests
-      run: npx playwright test --shard=1/2
+      - name: Run Playwright tests
+        run: npx playwright test --shard=1/2
 
   test-two:
     name: 🧪 Test (2/2)
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
       - name: Install dependencies
         run: npm ci
@@ -111,58 +98,46 @@ jobs:
 
 ### GitHub Workflow Matrix
 
-As you can see in the above workflow, most of the steps are duplicated in the two jobs.
-In fact, only the `shard` option is different.
-This can become very bloaty, and it also consumes resources and time to maintain the workflow.
+The only difference between the two jobs is the shard number. I put those numbers in a matrix and use `matrix.shard` for the current shard. With a single matrix dimension, `strategy.job-total` gives me the number of shards.
 
-Now, imagine having more than two shards and also that the job is more complex (e.g. more steps).
-You can already see that this can become an issue in the future.
-
-To improve the workflow, introduce a matrix in which the different shards options are defined.
-
-After moving the shards in a matrix, the refactored workflow looks like this.
-
-```yml{4-6,17-18}
+```yml{5-7,18-19}
 jobs:
   test:
-    name: name: 🧪 Test (${{ matrix.shard }}/${{ strategy.job-total }})
+    name: 🧪 Test (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         shard: [1, 2]
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
 
-    - name: Run Playwright tests
-      run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: Run Playwright tests
+        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 ```
 
-![The initial workflow where everything is run in a single job](./images/shards.jpg)
+![Two parallel shards take 1m 15s and 1m 26s.](./images/shards.jpg)
 
 ### GitHub Workflow Caching
 
-As you can notice, a matrix can improve the readability of the workflow, making it is clean because the duplication is removed.
-Much better, but we can do better.
+Each runner still installs the same dependencies. In my demo I tried moving that work into an `install` job and caching `node_modules` and the browser binaries. Both shards wait for that job to finish and restore the same files.
 
-The result is that there are now two `test` jobs that are repeating the same "pre"-steps.
-Because each job is run on a different machine, this also means that the `install` (node dependencies and Playwright binaries) step is also run twice.
-
-If this becomes a problem _- in most cases this isn't -_ the solution is to add caching.
-To do this, break the `test` job into two separate jobs, an `install` job, and a `test` job.
-
-- The `install` job installs the required dependencies and adds them to a cache.
-- Instead of installing the dependencies in the `test` job, the `test` job now reads from the build-up cache in the previous step.
-
-Resulting in the following workflow.
+I'd time the matrix first. [Playwright's CI guide](https://playwright.dev/docs/ci#caching-browsers) points out that restoring the browsers can take about as long as downloading them. On Linux, each test runner also needs its own system dependencies, so I run `playwright install-deps` on each runner below.
 
 ```yml:playwright.yml
 name: Playwright Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
 
 jobs:
   install:
@@ -170,11 +145,11 @@ jobs:
     name: 🔍 Install
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         id: cache-node-modules
         with:
           path: |
@@ -182,7 +157,7 @@ jobs:
           key: modules-${{ hashFiles('package-lock.json') }}
 
       - name: Cache Playwright binaries
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         id: cache-playwright
         with:
           path: |
@@ -195,7 +170,7 @@ jobs:
 
       - name: Install Playwright Browsers
         if: steps.cache-playwright.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps
+        run: npx playwright install
 
   test:
     name: 🧪 Test (${{ matrix.shard }}/${{ strategy.job-total }})
@@ -207,27 +182,30 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
 
       - name: Cache node_modules
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: |
             node_modules
           key: modules-${{ hashFiles('package-lock.json') }}
 
       - name: Cache Playwright
-        uses: actions/cache@v3
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('package-lock.json') }}
 
+      - name: Install system dependencies
+        run: npx playwright install-deps
+
       - name: Run Playwright tests
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: playwright-report-${{ matrix.shard }}_${{ strategy.job-total }}
@@ -235,17 +213,25 @@ jobs:
           retention-days: 30
 ```
 
-![The initial workflow where everything is run in a single job](./images/jobs.jpg)
+![The install job takes 12s, followed by two parallel shards of 27s and 40s.](./images/jobs.jpg)
 
-Because the intallation step is removed, this also lowers the time it takes to run the workflow.
-But it doesn't come without a cost, adding a caching layer need to be maintained, and can also result in hard to find bugs.
+The install job now runs once. Each test job still needs to restore the cache, so it pays to time both approaches on your own project.
 
 ## Result
 
-Combining test shards with parallel jobs helps to keep the time it takes to run your test suite to a bare minimum.
+In my [demo workflow](https://github.com/timdeschryver/playwright-sharding), the single job took 2m 02s. Running the two shards in parallel brought the longest job down to 1m 26s. With a separate install job and caching, the longest sequence of jobs took about **52 seconds**, a **57% reduction** compared with the original workflow.
 
-As an example, take a look at the demo GitHub repository "[playwright-sharding](https://github.com/timdeschryver/playwright-sharding)", which I've used to test the shard option with Playwright.
-The following commits are made to improve a default workflow to a workflow that uses shards, GitHub jobs, and caching:
+| Workflow                                        | Job durations         | Estimated elapsed time |
+| ----------------------------------------------- | --------------------- | ---------------------- |
+| Single job                                      | 122s                  | 122s                   |
+| Two parallel shards                             | 75s and 86s           | 86s                    |
+| Install and cache, then run two parallel shards | 12s, then 27s and 40s | 52s                    |
+
+I calculated these estimates from the job durations in the screenshots. Assuming the shards start together, we only need to wait for the slower one. In the last run that's 12s for the install plus 40s for the slower shard. This excludes queueing and the delay between jobs. The improvement includes both parallelism and caching, and your results will depend on the cache and how evenly the tests are split.
+
+Once the shards finish, you can [merge their results into one Playwright HTML report](../merging-your-playwright-sharded-reports-into-a-single-html-report/index.md).
+
+The timings come from the original commits below. I've since updated the GitHub Actions versions in the examples and moved the Linux dependency installation to the test jobs.
 
 - [init](https://github.com/timdeschryver/playwright-sharding/commit/25eea0418fe43d9b872ebc4f09e0ced8c7c51e41)
 - [add shards](https://github.com/timdeschryver/playwright-sharding/commit/0b2e2b6bf3dafd1b036b74928be6740972c37eb8)
@@ -253,11 +239,11 @@ The following commits are made to improve a default workflow to a workflow that 
 
 ### Before
 
-![The initial workflow where all tests are run in a single job](./images/init.jpg)
+![The single test job takes 2m 02s.](./images/init.jpg)
 
 ### After
 
-![The refactored workflow contains an install job and a test job based on the shard matrix](./images/jobs.jpg)
+![The install job takes 12s, followed by two parallel shards of 27s and 40s.](./images/jobs.jpg)
 
 This post is inspired by the following tweet, showcasing the new [`shard` option](https://jestjs.io/docs/next/cli#--shard) in [Jest 28](https://jestjs.io/blog/2022/04/25/jest-28).
 

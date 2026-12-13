@@ -1,14 +1,15 @@
 ---
 title: Introducing Angular Testing Library Zoneless
 slug: introducing-angular-testing-library-zoneless
-description: To keep up with modern Angular, there's a new zoneless subpackage that helps you write component tests.
+description: Test Angular components without Zone.js using @testing-library/angular/zoneless. Set an input with inputBinding() and let Angular handle change detection.
 date: 2026-03-19
+modified: 2026-12-12
 tags: Angular Testing Library, Angular, Testing
 ---
 
-[Angular Testing Library](https://testing-library.com/angular) now introduces a new `zoneless` subpackage, a trimmed-down version of the original Angular Testing Library. This is avalable from version 19.2.1 onwards.
+[Angular Testing Library](https://testing-library.com/angular) introduced the `zoneless` entry point in version 19.2.1. You can try it by changing the import in one test at a time.
 
-## Why
+## Why does Angular Testing Library have a zoneless subpackage? {#why}
 
 The reason for the new `@testing-library/angular/zoneless` subpackage is that, over time, Angular's testing capabilities have improved, and some of the features provided by the original Angular Testing Library have become less necessary. It focuses on a more streamlined API that leverages Angular's built-in testing features.
 
@@ -18,26 +19,47 @@ The biggest change is that Testing Library's API is no longer monkey patched, su
 
 ## Compact API Surface
 
-This subpackage also includes breaking changes compared with what you're currently used to.
-We think these breaking changes have a positive effect during rendering.
-For example, the `componentProperties`, `componentInputs`, `componentOutputs`, and `inputs` options have been removed in favor of a single `bindings` option that makes use of [binding syntax](https://angular.dev/guide/testing/components-scenarios#binding-signals-to-inputs) to test `input`, `output`, and `model` bindings. Previously, there were subtle differences, which made it unclear when to use one over the other.
+If you're passing `componentInputs`, `componentOutputs`, `componentProperties` or `inputs` to `render`, use [Angular's input, output and two-way bindings](../using-the-new-bindings-api-to-test-angular-components-with-angular-testing-library/index.md) when you switch to the zoneless package.
 
-```ts [file=example.spec.ts]
+Let's take a component that greets a customer by name.
+
+```ts [file=customer-details.ts]
+import { Component, input } from '@angular/core';
+
+@Component({ template: `<p>Hello {{ customerName() }}</p>` })
+export class CustomerDetails {
+	customerName = input.required<string>();
+}
+```
+
+With the original entry point, I can pass the customer's name directly to `inputs`.
+
+```ts [file=customer-details.spec.ts]
+import { render, screen } from '@testing-library/angular';
+import { expect, test } from 'vitest';
+import { CustomerDetails } from './customer-details';
+
+test('greets the customer', async () => {
+	await render(CustomerDetails, { inputs: { customerName: 'Alice' } });
+
+	expect(screen.getByText('Hello Alice')).toBeTruthy();
+});
+```
+
+With the zoneless entry point, I use [inputBinding](https://angular.dev/api/core/inputBinding) to pass a getter or a signal. The assertion stays the same.
+
+```ts [file=customer-details.spec.ts]
+import { inputBinding } from '@angular/core';
 import { render, screen } from '@testing-library/angular/zoneless';
-import userEvent from '@testing-library/user-event';
+import { expect, test } from 'vitest';
+import { CustomerDetails } from './customer-details';
 
-test('renders and interacts with a component', async () => {
-	const user = userEvent.setup();
+test('greets the customer', async () => {
 	await render(CustomerDetails, {
-		bindings: [inputBinding('customerName', 'Alice')],
-		// You can still configure providers
-		providers: [],
+		bindings: [inputBinding('customerName', () => 'Alice')],
 	});
 
-	const loadButton = screen.getByRole('button', { name: /load customer/i });
-	await user.click(loadButton);
-
-	expect(screen.getByText('Hello Alice')).toBeInTheDocument();
+	expect(screen.getByText('Hello Alice')).toBeTruthy();
 });
 ```
 
@@ -48,25 +70,24 @@ Instead, it's now possible to manually configure the testing environment using A
 
 To configure the `TestBed`, use the `configureTestBed` method. For example, you can configure the router or defer behavior.
 
-```ts [file=example.spec.ts] [highlight=7-11]
-import { render, screen } from '@testing-library/angular/zoneless';
-import userEvent from '@testing-library/user-event';
+```ts [file=example.spec.ts]
+import { DeferBlockBehavior } from '@angular/core/testing';
+import { render } from '@testing-library/angular/zoneless';
 
-test('renders and interacts with a component', async () => {
-	const user = userEvent.setup();
-	await render(CustomerDetails, {
-		configureTestBed: (testBed) => {
-			testBed.configureTestingModule({
-				deferBlockBehavior: DeferBlockBehavior.Manual,
-			});
-		},
-	});
+await render(ComponentWithDeferredContent, {
+	configureTestBed: (testBed) => {
+		testBed.configureTestingModule({
+			deferBlockBehavior: DeferBlockBehavior.Manual,
+		});
+	},
 });
 ```
 
+See [how to test deferrable views](../testing-deferrable-views-with-angular-testing-library/index.md) for examples of checking the loading and complete states.
+
 ### Vitest Compatibility
 
-A nice side effect of the `zoneless` subpackage is that it's better compatible with [Vitest](https://vitest.dev/) (browser mode).
+For a complete example using `userEvent` and a button, see [Angular Testing Library with Vitest](../angular-testing-library-with-vitest/index.md).
 
 ### Future Improvements
 

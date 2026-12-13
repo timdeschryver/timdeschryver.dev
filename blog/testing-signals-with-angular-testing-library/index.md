@@ -1,8 +1,9 @@
 ---
 title: Testing Signals with Angular Testing Library
 slug: testing-signals-with-angular-testing-library
-description: "TLDR: If you're already using Angular Testing Library, you're in luck, because it's already prepared to handle the Signal properties."
+description: Pass a value to a signal input, exercise the component and check what it renders or emits. These examples cover input(), output() and model() with Angular Testing Library.
 date: 2024-04-11
+modified: 2026-12-12
 tags: Angular Testing Library, Angular, testing
 ---
 
@@ -16,6 +17,8 @@ The philosophy behind Angular Testing Library is to test your components the way
 Let's take a look at some simple examples.
 
 ## Testing input properties
+
+These examples use the older `componentInputs` API. With Angular Testing Library 18.1 and Angular 20.1 or later, you can [bind inputs, outputs and models with Angular's bindings API](../using-the-new-bindings-api-to-test-angular-components-with-angular-testing-library/index.md). For example, `inputBinding('name', () => 'Alice')` supplies the value of the `name` input.
 
 Just as with the "traditional" `@Input()` properties, you can test Signal input properties by setting the input properties in the `componentInputs` object when calling the `render` function. You will have Intellisense to autocomplete the property names, but you will be able to pass invalid property values (this can be improved in the future). While setting the input use the inner value of the Signal, not the Signal itself.
 

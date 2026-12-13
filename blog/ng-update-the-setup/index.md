@@ -4,6 +4,7 @@ slug: ng-update-the-setup
 description: Within 5 minutes you can automagically have your library upgraded when a user runs the ng update command.
 author: Tim Deschryver
 date: 2018-05-21T14:00:16.553Z
+modified: 2021-12-13
 tags: Angular, Angular CLI
 ---
 
@@ -146,7 +147,7 @@ export default function (): Rule {
 }
 ```
 
-## How to test the migration
+## How do you test an ng update migration? {#how-to-test-the-migration}
 
 Testing an application is important, and testing a migration is not an exception.
 To test the migration, there are some useful functions available that can be imported from the `angular-devkit/schematics/testing` module.

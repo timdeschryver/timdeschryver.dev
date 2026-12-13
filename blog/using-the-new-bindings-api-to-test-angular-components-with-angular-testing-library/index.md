@@ -1,17 +1,16 @@
 ---
 title: Using the new bindings API to test Angular components with Angular Testing Library
 slug: using-the-new-bindings-api-to-test-angular-components-with-angular-testing-library
-description: Learn how to make use of the new binding methods inputBinding, outputBinding, and twoWayBinding to set component properties in your Angular tests. This native integration provides better signal support and eliminates type assertions for output events.
+description: Pass bindings to render() to set an input with inputBinding(), listen for events with outputBinding() or keep a model and a writable signal in sync with twoWayBinding().
 date: 2025-10-02
+modified: 2026-12-12
 tags: Angular Testing Library, Angular, Testing
 ---
 
 Angular Testing Library v18.1.0 adds support for the new `bindings` functionality in Angular (thank you [Suguru Inatomi (@lacolaco)](https://github.com/lacolaco)!).
 Using the methods [`inputBinding`](https://angular.dev/api/core/inputBinding), [`outputBinding`](https://angular.dev/api/core/outputBinding), and [`twoWayBinding`](https://angular.dev/api/core/twoWayBinding) you can now set the component's input and output properties using the official tooling (Angular v20.1).
 
-For those who are currently using Angular Testing Library, you already know that it currently has multiple ways to set the component's properties through `componentProperties`, `componentInputs` (deprecated), `inputs`, `componentOutputs` (deprecated), and `on`. These methods were needed to easily set the input and output properties of a component in tests, and evolved over time to support typesafety and signals.
-With the addition of the new built-in methods in Angular, these use cases are now covered by the Angular framework itself.
-This will have an impact on the Angular Testing Library API, as the existing methods will be deprecated in future releases in favor of the new `bindings` property.
+If you have tests that use `componentInputs`, `componentOutputs` or `on`, the examples below show how to express the same interactions using `bindings`. The [zoneless entry point of Angular Testing Library](../introducing-angular-testing-library-zoneless/index.md) also uses this API.
 
 Let's take a look at the new `bindings` property in combination with Angular Testing Library, we'll also cover some cases with just Angular's functionality without bringing in Angular Testing Library.
 
@@ -73,7 +72,7 @@ import { render, screen } from '@testing-library/angular';
 
 test('displays the greeting message', async () => {
 	await render(GreetingsComponent, {
-		bindings: [inputBinding('name', () => 'Alice')])],
+		bindings: [inputBinding('name', () => 'Alice')],
 	});
 
 	expect(screen.getByText('Hello Alice!')).toBeInTheDocument();
@@ -102,7 +101,7 @@ The second argument is great to pass a spy function, which is ideal to assert th
 This was previously possible, but often required a type assertion to convince TypeScript that the callback function matches the output event type.
 
 ```typescript
-import { outputBinding } from '@angular/core';
+import { inputBinding, outputBinding } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
@@ -123,7 +122,7 @@ test('emits the greeting message', async () => {
 ### Two-way binding
 
 For properties that require two-way binding (e.g. [`model`](https://angular.dev/api/core/model)), you need to use the `twoWayBinding` method to set these properties.
-If the greeting component would have a two-way binding for the `name` property, it could be set as follows.
+For this example, change the greeting component's input to `name = model.required<string>()` and import `model` from `@angular/core`.
 
 In comparison to the `inputBinding` method, the `twoWayBinding` method only accepts a signal as the second argument, this is because two-way bindings require a writable value.
 
@@ -164,7 +163,7 @@ const fixture = TestBed.createComponent(DemoComponent, {
 
 ## Some questions I had, and their answers
 
-### Can I use this API with @Input and @Output decorators?
+### Can I use the bindings API with @Input and @Output decorators? {#can-i-use-this-api-with-input-and-output-decorators}
 
 Yes, you can also make use the `inputBinding` and `outputBinding` methods with components that use the `@Input` and `@Output` decorators.
 
@@ -190,7 +189,7 @@ NG0315: GreetingComponent does not have an input with a public name of "doesNotE
 
 Yes, you can update the signal values after the component is created.
 To assert the template is updated, you need to call `fixture.detectChanges()` to trigger change detection.
-Another option, which I prefer, is to use Angular Testing Library's retry utilities, such as `findByQuery`, which automatically retries until the element is found or a timeout occurs.
+Another option, which I prefer, is to use Angular Testing Library's retry utilities, such as `screen.findByText`, which automatically retries until the element is found or a timeout occurs.
 
 ## Conclusion
 

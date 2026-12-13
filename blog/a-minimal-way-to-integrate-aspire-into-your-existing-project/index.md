@@ -1,7 +1,7 @@
 ---
 title: A minimal way to integrate Aspire into your existing project
 slug: a-minimal-way-to-integrate-aspire-into-your-existing-project
-description: Did you know that you don't need to rebuild your solution to adopt Aspire? Instead, start small and improve over time. Let's take a look at how to integrate Aspire into your existing project with minimal changes, allowing for a gradual adoption of Aspire's features.
+description: Add an Aspire AppHost to start your existing .NET and Angular projects together. You can keep the application's architecture and add other services later.
 date: 2026-02-26
 tags: Aspire, .NET
 ---
@@ -95,6 +95,8 @@ Here, we can also see that JavaScript projects include an installer resource tha
 Within the dashboard, the only working feature for us right now is the application logs.
 
 ## Next steps
+
+For a concrete next step, here's how I [run Azure Blob Storage locally with Azurite](../running-a-production-like-local-environment-with-aspire/index.md) and connect the API to it from the AppHost.
 
 This is just the beginning of what you can do with Aspire.
 With this minimal integration in place, you can start exploring more Aspire features as you become more comfortable with it, such as:

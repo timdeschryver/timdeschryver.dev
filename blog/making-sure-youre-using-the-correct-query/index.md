@@ -1,9 +1,10 @@
 ---
 title: Making sure you're using the correct query
 slug: making-sure-youre-using-the-correct-query
-description: Keeping your Angular Testing Library tests maintainable by using its new features.
+description: Start with getByRole and the element’s accessible name. Testing Library can suggest an alternative query when a role alone doesn't identify the element.
 author: Tim Deschryver
 date: 2020-06-01
+modified: 2022-04-29
 tags: Testing, Angular Testing Library, accessibility
 translations:
   - language: es
@@ -23,6 +24,8 @@ From the docs:
 > This can be used to query every element that is exposed in the [accessibility tree](https://developer.mozilla.org/en-US/docs/Glossary/AOM). With the `name` option you can filter the returned elements by their [accessible name](https://www.w3.org/TR/accname-1.1/). This should be your top preference for just about everything. There's not much you can't get with this (if you can't, it's possible your UI is inaccessible). Most often, this will be used with the `name` option like so: `getByRole('button', {name: /submit/i})`. Check the [list of roles](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/ARIA_Techniques#Roles).
 
 The short answer to "which query should I use", is most of the time the `*ByRole` query. There are some cases that this query will not be able to find the element, luckily Testing Library provides a couple of ways to find the best "fallback" query to use.
+When a third-party component hides the element you need to interact with, [a component harness can help](../using-angular-testing-library-with-test-harnesses/index.md).
+
 Before we take a look at how to find alternatives, let's take a look at other benefits, besides accessibility, that `*ByRole` solves.
 
 ### `*ByRole` provides a solution to

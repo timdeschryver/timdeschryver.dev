@@ -13,7 +13,9 @@ Recently I wrote my first Azure Function. While the overall experience was posit
 The first thing I noticed was two distinct "models" to choose from when creating a function, the `in-process` model and the `isolated` model.
 Because the `in-process` model is deprecated and [loses support in November 2026](https://azure.microsoft.com/en-us/updates?id=retirement-support-for-the-inprocess-model-for-net-apps-in-azure-functions-ends-10-november-2026), I decided to go with the `isolated` model. As the name describes, this model runs a function in a separate .NET worker process. For more differences between the two models, see the [docs](https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences).
 
-## Which IDE to use?
+## Which IDE to use for Azure Functions? {#which-ide-to-use}
+
+I prefer Visual Studio Code for developing Azure Functions, mainly because of its Azure extension.
 
 If you know me, you know that I like to switch up my IDEs and editors.
 Mostly the experience is more or less the same, but for Azure Functions, I noticed some big differences between Visual Studio, Rider, and Visual Studio Code.
@@ -92,7 +94,7 @@ That's where [Azurite](https://github.com/Azure/Azurite) comes in, a local emula
 By keeping everything local, you can test your function without affecting the real Azure environment.
 Using the emulator is free, and it's also easier to spin up and tear down using the emulator.
 
-This is why the steps in the [Which IDE to use?](#which-ide-to-use) section mention installing Azurite.
+This is why the steps in the [Which IDE to use for Azure Functions?](#which-ide-to-use) section mention installing Azurite.
 Using Azurite is especially useful if your function(s) interact with blobs, queues, or tables. Some other functions might use one of these services under the hood, for example, an Azure Function based on a timer trigger uses a storage queue to store the timer schedule.
 
 The emulator automatically runs in the background while opening Visual Studio, or running the function within Rider, but you need to start it manually when using Visual Studio Code.
