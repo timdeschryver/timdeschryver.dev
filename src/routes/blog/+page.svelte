@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Head from '#lib/Head.svelte';
+	import { contentFilter } from '#lib/content-filter.js';
 	import TopicLinks from '#lib/TopicLinks.svelte';
+	import { contentHref } from '#lib/content-href.js';
 	import { humanDate } from '#lib/formatters.js';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -22,8 +24,6 @@
 		to: null,
 	});
 
-	let filterUrlSyncHandle: ReturnType<typeof setTimeout> | undefined;
-
 	// also runs when navigating from the blog overview to the blog overview with other filters (e.g. via the WebMCP tools)
 	afterNavigate(() => {
 		filter = {
@@ -34,62 +34,41 @@
 	});
 
 	$effect(() => {
-		const query = filter.query?.trim() || null;
-		const from = filter.from;
-		const to = filter.to;
+		const current = window.location.href;
+		const next = new URL(current);
+		setOrDeleteParam(next.searchParams, 'q', filter.query?.trim() || null);
+		setOrDeleteParam(next.searchParams, 'from', filter.from);
+		setOrDeleteParam(next.searchParams, 'to', filter.to);
+		if (next.href === current) return;
 
-		clearTimeout(filterUrlSyncHandle);
-
-		filterUrlSyncHandle = setTimeout(() => {
-			const params = new URLSearchParams(window.location.search);
-			setOrDeleteParam(params, 'q', query);
-			setOrDeleteParam(params, 'from', from);
-			setOrDeleteParam(params, 'to', to);
-
-			const nextSearch = params.toString();
-			const currentSearch = window.location.search.startsWith('?')
-				? window.location.search.slice(1)
-				: window.location.search;
-
-			if (nextSearch !== currentSearch) {
-				window.history.replaceState(
-					window.history.state,
-					'',
-					nextSearch ? `?${nextSearch}` : window.location.pathname,
-				);
+		const handle = setTimeout(() => {
+			// A navigation can change the URL before the outgoing view is unmounted.
+			if (window.location.href === current) {
+				window.history.replaceState(window.history.state, '', next);
 			}
 		}, 150);
 
-		return () => clearTimeout(filterUrlSyncHandle);
+		return () => clearTimeout(handle);
 	});
 
-	const rawQueryParts = $derived(() =>
-		(filter.query || '')
-			.split(/\s+/)
-			.map((part) => part.trim())
-			.filter(Boolean),
+	const search = $derived(contentFilter(filter.query));
+	const hasFilter = $derived(() => Boolean(filter.query?.trim() || filter.from || filter.to));
+
+	// The overview lists the articles, a search also covers the bits and field notes
+	const allContent = $derived(
+		[...data.posts, ...data.notes].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)),
 	);
 
-	const queryParts = $derived(() => rawQueryParts().map((part) => part.toLowerCase()));
-	const normalizedQuery = $derived(() => queryParts().join(' '));
+	const contentTypes = {
+		blog: { label: 'Article', title: 'post-title' },
+		bit: { label: 'Bit', title: 'bit-title' },
+		'field-note': { label: 'Field Note', title: 'field-note-title' },
+	};
 
 	const filteredPosts = $derived(() => {
-		let filteredPosts = data.posts;
-		const parts = queryParts();
-
-		if (parts.length) {
-			filteredPosts = data.posts.filter((post) => {
-				const titleLower = post.title.toLowerCase();
-				const descriptionLower = (post.description ?? '').toLowerCase();
-				const tagsLower = post.tags.map((tag) => tag.toLowerCase());
-
-				return parts.every(
-					(q) =>
-						tagsLower.some((tag) => match(tag, q)) ||
-						like(titleLower, q) ||
-						like(descriptionLower, q),
-				);
-			});
+		let filteredPosts: typeof allContent = hasFilter() ? allContent : data.posts;
+		if (filter.query?.trim()) {
+			filteredPosts = filteredPosts.filter(search.matches);
 		}
 
 		if (filter.from) {
@@ -111,31 +90,6 @@
 		return filteredPosts;
 	});
 
-	function tagClicked(tag: string) {
-		const normalizedTag = tag.toLowerCase();
-
-		if (rawQueryParts().some((part) => part.toLowerCase() === normalizedTag)) {
-			filter.query = rawQueryParts()
-				.filter((part) => part.toLowerCase() !== normalizedTag)
-				.join(' ');
-		} else if (normalizedQuery().includes(normalizedTag)) {
-			filter.query = `${(filter.query || '')
-				.replace(new RegExp(escapeRegExp(tag), 'ig'), '')
-				.replace(/\s+/g, ' ')
-				.trim()}`;
-		} else {
-			filter.query = filter.query ? `${filter.query.trim()} ${tag}` : tag;
-		}
-	}
-
-	function isTagActive(tag: string) {
-		const normalizedTag = tag.toLowerCase();
-
-		return (
-			normalizedQuery().includes(normalizedTag) || queryParts().some((q) => match(q, normalizedTag))
-		);
-	}
-
 	async function clearFilters() {
 		filter = { query: null, from: null, to: null };
 		await tick();
@@ -148,18 +102,6 @@
 		} else {
 			params.delete(key);
 		}
-	}
-
-	function escapeRegExp(value: string) {
-		return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	}
-
-	function like(text: string, value: string) {
-		return text.includes(value);
-	}
-
-	function match(text: string, value: string) {
-		return text === value;
 	}
 </script>
 
@@ -187,7 +129,7 @@
 </header>
 
 <div class="filters">
-	<label for="blog-search">Search articles</label>
+	<label for="blog-search">Search articles and notes</label>
 	<input
 		id="blog-search"
 		type="search"
@@ -198,8 +140,8 @@
 	<div class="search-info" role="status" aria-live="polite" aria-atomic="true">
 		<span class="result-summary">
 			<strong>{filteredPosts().length}</strong>
-			{#if normalizedQuery() || filter.from || filter.to}
-				{filteredPosts().length === 1 ? 'article matches' : 'articles match'} your filters
+			{#if hasFilter()}
+				{filteredPosts().length === 1 ? 'result matches' : 'results match'} your filters
 			{:else}
 				{filteredPosts().length === 1 ? 'article' : 'articles'}
 			{/if}
@@ -215,9 +157,9 @@
 	{#each data.tags as tag (tag)}
 		<button
 			class={tag}
-			class:active={isTagActive(tag)}
-			aria-pressed={isTagActive(tag)}
-			onclick={() => tagClicked(tag)}
+			class:active={search.hasTag(tag)}
+			aria-pressed={search.hasTag(tag)}
+			onclick={() => (filter.query = search.toggleTag(tag))}
 		>
 			{tag}
 		</button>
@@ -225,12 +167,13 @@
 </div>
 
 <ul>
-	{#each filteredPosts() as post, index (post.slug)}
+	{#each filteredPosts() as post, index (`${post.type}/${post.slug}`)}
+		{@const href = contentHref(post.type, post.slug)}
 		<li data-post-slug={post.slug} style:--accent-color={`var(--${post.color})`}>
 			<article>
 				<span class="post-order" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-				<a class="post-link" href={resolve('/blog/[slug]', { slug: post.slug })}>
-					<h2 style:--post-title="post-title-{post.slug}" class="mark-hover">
+				<a class="post-link" {href}>
+					<h2 style:--post-title="{contentTypes[post.type].title}-{post.slug}" class="mark-hover">
 						{post.title}
 					</h2>
 					{#if post.series}
@@ -244,14 +187,13 @@
 				</a>
 				<div class="post-footer">
 					<div class="post-meta">
+						{#if hasFilter()}
+							<span class="post-type">{contentTypes[post.type].label}</span>
+						{/if}
 						<time datetime={post.date}>{humanDate(post.date)}</time>
 					</div>
 					<div class="post-actions">
-						<a
-							href={resolve('/blog/[slug]', { slug: post.slug })}
-							class="read-more bold mark-hover"
-							aria-label="Read more: {post.title}"
-						>
+						<a {href} class="read-more bold mark-hover" aria-label="Read more: {post.title}">
 							Read more</a
 						>
 						{#if post.tldr}
@@ -504,6 +446,10 @@
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
+	}
+
+	.post-type {
+		color: var(--text-color);
 	}
 
 	.post-description {

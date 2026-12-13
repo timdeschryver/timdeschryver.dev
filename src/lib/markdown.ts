@@ -30,6 +30,8 @@ const renderer = new marked.Renderer();
 const omitFromTocMarker = '<!-- omit in toc -->';
 
 const highlighter = await shiki.createHighlighter({
+	// Repeated Vite restarts on Markdown edits can exhaust the shared Oniguruma WASM memory.
+	...(import.meta.env.DEV ? { engine: shiki.createJavaScriptRegexEngine() } : {}),
 	themes: ['rose-pine', 'rose-pine-dawn'],
 	langs: [
 		'razor',
@@ -87,7 +89,7 @@ export function parseFileToHtmlAndMeta(file: string): {
 	}
 	const markdown = fs.readFileSync(file, 'utf-8');
 	const { content, metadata } = extractFrontmatter(markdown);
-	metadata.outgoingSlugs = [] as string[];
+	metadata.outgoingPaths = [] as string[];
 	metadata.toc = [] as TOC[];
 	const assetsSrc = path.dirname(file);
 	const fragmentCounts = new Map<string, number>();
@@ -109,10 +111,9 @@ export function parseFileToHtmlAndMeta(file: string): {
 
 		let style = '';
 		if (internal) {
-			const outgoingSlug = new URL(link, 'https://internal.invalid').pathname.split('/').pop();
-			if (outgoingSlug && metadata.slug !== outgoingSlug && outgoingSlug !== 'blog') {
-				metadata.outgoingSlugs.push(outgoingSlug);
-			}
+			// The path instead of the slug, because the slug alone doesn't tell a blog post from a bit
+			const { pathname } = new URL(link, 'https://internal.invalid');
+			metadata.outgoingPaths.push(pathname.replace(/(.)\/$/, '$1'));
 		} else {
 			try {
 				style = `style='--favicon: url(https://v1.indieweb-avatar.11ty.dev/${encodeURIComponent(

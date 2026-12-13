@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Head from '#lib/Head.svelte';
+	import { contentHref } from '#lib/content-href.js';
+	import { contentPath } from '#lib/related-links.js';
 	import { publicUrl } from '#lib/variables.js';
 	import { humanDate } from '#lib/formatters.js';
 
@@ -15,15 +17,18 @@
 	type="collection"
 	markdown={`${data.canonical}.md`}
 	section={{ name: 'Blog', url: publicUrl('/blog') }}
-	items={articles.map((article) => ({
+	items={[...articles, ...data.shortReads].map((article) => ({
 		name: article.title,
-		url: publicUrl(`/blog/${article.slug}`),
+		url: publicUrl(contentPath(article)),
 	}))}
 />
 
 <header>
 	<div class="eyebrow">
 		<a class="mark mark-hover" href={resolve('/blog')}>Blog</a> · Topic guide · {articles.length} articles
+		{#if data.shortReads.length}
+			· {data.shortReads.length} {data.shortReads.length === 1 ? 'short read' : 'short reads'}
+		{/if}
 	</div>
 	<h1>{data.name}</h1>
 	<p>{data.description}</p>
@@ -66,17 +71,40 @@
 	</section>
 {/if}
 
+{#if data.shortReads.length}
+	<section>
+		<h2>Short reads</h2>
+		<ul>
+			{#each data.shortReads as item (contentPath(item))}
+				<li>
+					<time datetime={item.date}>{humanDate(item.date)}</time>
+					<div>
+						<a class="mark mark-hover" href={contentHref(item.type, item.slug)}>{item.title}</a>
+						<span class="kind">{item.label}</span>
+					</div>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
 <style>
 	header {
 		margin-top: clamp(4rem, 10vh, 7rem);
 	}
 
 	.eyebrow,
+	.kind,
 	h2 {
 		font: 650 0.75rem/1.5 var(--head-font);
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: var(--text-color-light);
+	}
+
+	.kind {
+		margin-left: 0.35rem;
+		white-space: nowrap;
 	}
 
 	h1 {

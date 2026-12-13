@@ -1,3 +1,4 @@
+import { normalizeTag } from '../../mcp/src/tags';
 import topics from './topics.json' with { type: 'json' };
 
 export { topics };
@@ -11,9 +12,11 @@ export const guideSummaries = topics.map(({ slug, name, description, modified })
 }));
 
 export function topicForTag(tag: string) {
-	return topics.find((topic) => topic.name.toLowerCase() === tag.toLowerCase());
+	const name = normalizeTag(tag);
+	return topics.find((topic) => normalizeTag(topic.name) === name);
 }
 
 export function hasTopic(tags: string[], topic: (typeof topics)[number]) {
-	return tags.some((tag) => topicForTag(tag)?.slug === topic.slug);
+	const name = normalizeTag(topic.name);
+	return tags.some((tag) => normalizeTag(tag) === name);
 }

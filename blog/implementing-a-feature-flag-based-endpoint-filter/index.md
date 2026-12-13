@@ -4,7 +4,7 @@ slug: implementing-a-feature-flag-based-endpoint-filter
 description: Keep your Minimal API route handlers clean and compact by implementing a reusable feature flag-based endpoint filter.
 date: 2023-08-24
 modified: 2025-03-17
-tags: dotnet
+tags: dotnet, ASP.NET
 ---
 
 Hi all, in [Feature Flags in .NET, from simple to more advanced](../feature-flags-in-net-from-simple-to-more-advanced/index.md) we've touched on implementing Feature Flags within .NET applications.

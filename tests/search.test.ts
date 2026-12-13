@@ -67,3 +67,95 @@ test('the authored bit summary is visible in the archive, article and search ind
 	await expect(page.locator('main .summary')).toHaveText(bit.description);
 	await expect(page.locator('meta[name=description]')).toHaveAttribute('content', bit.description);
 });
+
+test('a search on the blog overview also finds the bits and field notes', async ({ page }) => {
+	const bit = page.locator('[data-post-slug="creating-a-good-looking-windows-terminal"]');
+	const article = page.locator(
+		'[data-post-slug="how-i-have-set-up-my-new-windows-development-environment-in-2022"]',
+	);
+
+	await page.goto('/blog');
+	await expect(article).toBeVisible();
+	await expect(bit).toHaveCount(0);
+	await expect(page.locator('main .post-type')).toHaveCount(0);
+
+	await page.goto('/blog?q=windows');
+	await expect(page.getByRole('searchbox', { name: 'Search articles and notes' })).toHaveValue(
+		'windows',
+	);
+	await expect(article.locator('.post-type')).toHaveText('Article');
+	await expect(bit.locator('.post-type')).toHaveText('Bit');
+	await expect(bit.getByRole('link', { name: 'Read more' })).toHaveAttribute(
+		'href',
+		/\/bits\/creating-a-good-looking-windows-terminal$/,
+	);
+
+	await page.goto('/blog?q=xmin');
+	const fieldNote = page.locator('[data-post-slug="every-postgres-row-has-a-version-xmin"]');
+	await expect(fieldNote.locator('.post-type')).toHaveText('Field Note');
+	await expect(fieldNote.getByRole('link', { name: 'Read more' })).toHaveAttribute(
+		'href',
+		/\/field-notes\/every-postgres-row-has-a-version-xmin$/,
+	);
+});
+
+test('both spellings of Entity Framework find every Bit and the xmin note', async ({ page }) => {
+	await page.goto('/blog?q=Entity+Framework');
+	const search = page.getByRole('searchbox', { name: 'Search articles and notes' });
+	await expect(search).toHaveValue('Entity Framework');
+	for (const query of ['Entity Framework', 'entity-framework']) {
+		await search.fill(query);
+		await expect(page.locator('.post-type').filter({ hasText: /^Bit$/ })).toHaveCount(7);
+		await expect(
+			page.locator('[data-post-slug="every-postgres-row-has-a-version-xmin"]'),
+		).toBeVisible();
+	}
+	await page.goto('/bits?q=Entity+Framework');
+	const tag = page.getByRole('button', { name: '# entity-framework' });
+	await expect(tag).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('main article')).toHaveCount(7);
+	await tag.click();
+	await expect(page).toHaveURL('/bits');
+});
+
+test('the .NET topic lists the articles and bits that spell the tag as dotnet', async ({
+	page,
+}) => {
+	await page.goto('/blog?q=.NET');
+	await expect(
+		page.locator('[data-post-slug="wolverine-embraces-observability"] .post-type'),
+	).toHaveText('Article');
+	await expect(page.locator('[data-post-slug="switch-exhaustiveness"] .post-type')).toHaveText(
+		'Bit',
+	);
+});
+
+test('related articles connect blog posts and bits in both directions', async ({ page }) => {
+	const related = page.getByRole('heading', { name: 'Related articles' }).locator('+ ul');
+
+	await page.goto('/blog/how-i-have-set-up-my-new-windows-development-environment-in-2022');
+	const bit = related.getByRole('listitem').filter({ hasText: 'Creating a good-looking' });
+	await expect(bit).toContainText('Bit');
+	await expect(bit.getByRole('link')).toHaveAttribute(
+		'href',
+		/\/bits\/creating-a-good-looking-windows-terminal$/,
+	);
+
+	await page.goto('/bits/creating-a-good-looking-windows-terminal');
+	await expect(
+		related.getByRole('link', {
+			name: "How I've set up my new Windows development environment in 2022",
+		}),
+	).toHaveAttribute(
+		'href',
+		/\/blog\/how-i-have-set-up-my-new-windows-development-environment-in-2022$/,
+	);
+
+	await page.goto('/bits/load-testing');
+	const otherBit = related.getByRole('listitem').filter({ hasText: 'Rate limiting' });
+	await expect(otherBit).toContainText('Bit');
+	await expect(otherBit.getByRole('link')).toHaveAttribute(
+		'href',
+		/\/bits\/rate-limiting-in-aspnet$/,
+	);
+});

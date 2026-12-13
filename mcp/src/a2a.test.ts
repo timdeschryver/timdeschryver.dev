@@ -14,6 +14,10 @@ const llmsTxt = `# Tim Deschryver
 - [Testing Signals with Angular Testing Library](https://timdeschryver.dev/blog/testing-signals-with-angular-testing-library.md) (2024-04-11; topics: Angular Testing Library, Angular, Testing): TLDR: Angular Testing Library handles Signal properties.
 - [Your first MCP server with ASP.NET](https://timdeschryver.dev/blog/your-first-mcp-server-with-aspnet.md) (2026-06-25; topics: .NET, AI, MCP): Query your application's data using natural language.
 
+## Field notes
+
+- [PostgreSQL xmin](https://timdeschryver.dev/field-notes/xmin.md) (2026-11-26; topics: Entity Framework): Preventing lost updates.
+
 ## Developer bits
 
 - [Inferred Type Predicates](https://timdeschryver.dev/bits/inferred-type-predicates.md) (2024-06-18; topics: typescript): Type predicates are inferred.
@@ -29,6 +33,7 @@ The content of the blog post.
 const pages: Record<string, string> = {
 	'https://timdeschryver.dev/llms.txt': llmsTxt,
 	'https://timdeschryver.dev/topics/playwright.md': '# Playwright guide',
+	'https://timdeschryver.dev/field-notes/xmin.md': '# PostgreSQL xmin',
 	'https://timdeschryver.dev/blog/your-first-mcp-server-with-aspnet.md': blogPost,
 };
 
@@ -107,6 +112,19 @@ describe('SendMessage', () => {
 			parts: [{ text: 'Read https://timdeschryver.dev/topics/playwright' }],
 		});
 		expect(read.result.message.parts[0].text).toBe('# Playwright guide');
+	});
+
+	it('finds and reads field notes', async () => {
+		const search = await sendMessage({ parts: [{ text: 'PostgreSQL xmin' }] });
+		expect(search.result.message.parts[0].text).toContain(
+			'[PostgreSQL xmin](https://timdeschryver.dev/field-notes/xmin)',
+		);
+		const read = await sendMessage({
+			parts: [{ text: 'Read https://timdeschryver.dev/field-notes/xmin' }],
+		});
+		expect(read.result.message.parts).toEqual([
+			{ text: '# PostgreSQL xmin', mediaType: 'text/markdown' },
+		]);
 	});
 
 	it('reads a blog post by its URL', async () => {

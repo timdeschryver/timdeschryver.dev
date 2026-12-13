@@ -231,7 +231,9 @@
 
 		<nav>
 			<a href={resolve('/blog')} class:active={segment.startsWith('blog')}>BLOG</a>
-			<a href={resolve('/bits')} class:active={segment.startsWith('bits')}>BITS</a>
+			<a href={resolve('/field-notes')} class:active={segment.startsWith('field-notes')}>
+				<span class="nav-prefix">FIELD</span> NOTES
+			</a>
 			<a href={resolve('/blog/rss.xml')} data-sveltekit-reload>RSS</a>
 			{#if $theme === 'dark'}
 				<button
@@ -550,6 +552,7 @@
 		font-weight: 650;
 		letter-spacing: 0.12em;
 		line-height: 1;
+		white-space: nowrap;
 		transition: color 0.2s ease-in-out;
 		text-decoration: none;
 	}
@@ -625,6 +628,18 @@
 
 		nav a {
 			font-size: 0.68rem;
+		}
+	}
+
+	/* The full label doesn't fit next to the site title, it stays in the accessible name */
+	@media (max-width: 400px) {
+		.nav-prefix {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 	}
 

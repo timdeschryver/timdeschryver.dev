@@ -46,6 +46,35 @@ describe('parseContentIndex', () => {
 		expect(searchContent(index, { type: 'blog' })).toEqual([]);
 	});
 
+	it('finds a field note in both indexes with the same tag aliases as bits', () => {
+		const note = {
+			slug: 'xmin',
+			title: 'PostgreSQL xmin',
+			description: 'Preventing lost updates.',
+			date: '2026-11-26',
+			tags: ['Entity Framework', '.NET'],
+		};
+		const bit = {
+			...note,
+			slug: 'bulk-updates',
+			title: 'Bulk updates',
+			tags: ['entity-framework', 'dotnet'],
+		};
+		const index = contentItems({ posts: [], fieldNotes: [note], bits: [bit] }, siteUrl);
+		const fallback = parseContentIndex(`## Field notes
+- [PostgreSQL xmin](${siteUrl}/field-notes/xmin.md) (2026-11-26; topics: Entity Framework, .NET): Preventing lost updates.
+
+## Developer bits
+- [Bulk updates](${siteUrl}/bits/bulk-updates.md) (2026-11-26; topics: entity-framework, dotnet): Preventing lost updates.
+`);
+		expect(index).toEqual(fallback);
+		for (const tag of ['Entity Framework', 'entity-framework', '.NET', 'dotnet']) {
+			expect(searchContent(index, { topic: tag })).toEqual(index);
+			expect(searchContent(index, { query: tag })).toEqual(index);
+		}
+		expect(searchContent(index, { type: 'field-note' })).toEqual([index[0]]);
+	});
+
 	it('reads the blog posts and bits', () => {
 		expect(items.map((item) => [item.type, item.slug])).toEqual([
 			['blog', 'testing-signals-with-angular-testing-library'],
@@ -160,6 +189,8 @@ describe('markdownPath', () => {
 		['https://timdeschryver.dev/blog/a-post.md', '/blog/a-post.md'],
 		['https://timdeschryver.dev/blog/a-post/', '/blog/a-post.md'],
 		['/bits/a-bit', '/bits/a-bit.md'],
+		['/field-notes/xmin', '/field-notes/xmin.md'],
+		['https://timdeschryver.dev/field-notes/xmin.md', '/field-notes/xmin.md'],
 		['/topics/ngrx', '/topics/ngrx.md'],
 		['https://timdeschryver.dev/topics/playwright.md', '/topics/playwright.md'],
 	])('resolves %s to %s', (url, path) => {
@@ -168,6 +199,8 @@ describe('markdownPath', () => {
 
 	it.each([
 		'https://example.com/blog/a-post',
+		'https://example.com/field-notes/xmin',
+		'/field-notes/xmin/images/diagram.webp',
 		'https://example.com/topics/aspire',
 		'/topics/aspire/another-page',
 		'https://timdeschryver.dev/blog',

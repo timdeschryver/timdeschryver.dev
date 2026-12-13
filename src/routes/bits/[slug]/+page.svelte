@@ -2,12 +2,14 @@
 	import '../../code.css';
 	import Support from '#lib/Support.svelte';
 	import Head from '#lib/Head.svelte';
+	import NoteTags from '#lib/NoteTags.svelte';
 	import Share from '#lib/Share.svelte';
 	import codeBlockLifeCycle from '#lib/code-block-lifecycle.svelte.js';
 	import copyLifeCycle from '#lib/copy-lifecycle.svelte.js';
 	import Comments from '#lib/Comments.svelte';
 	import Ad from '#lib/Ad.svelte';
 	import Actions from '#lib/Actions.svelte';
+	import RelatedLinks from '#lib/RelatedLinks.svelte';
 	import { humanDate } from '#lib/formatters.js';
 	import { publicUrl } from '#lib/variables.js';
 	import { resolve } from '$app/paths';
@@ -15,7 +17,7 @@
 	let { data } = $props();
 
 	// svelte-ignore state_referenced_locally
-	const { bit } = data;
+	const { bit, related } = data;
 
 	codeBlockLifeCycle();
 	copyLifeCycle();
@@ -45,7 +47,7 @@
 		<div class="byline">
 			<span>By <a href={resolve('/')} class="mark">Tim Deschryver</a></span>
 			<time datetime={bit.metadata.date}>Published {humanDate(bit.metadata.date)}</time>
-			<span>{bit.metadata.tags.map((tag) => `#${tag}`).join(' · ')}</span>
+			<NoteTags tags={bit.metadata.tags} />
 		</div>
 	</header>
 	{#if bit.metadata.banner}
@@ -64,6 +66,8 @@
 	</div>
 
 	{@html bit.html}
+
+	<RelatedLinks links={related} />
 
 	<Actions editUrl={bit.metadata.edit} contentType="developer bit" />
 </article>

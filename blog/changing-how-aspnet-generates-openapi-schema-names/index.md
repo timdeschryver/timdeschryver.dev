@@ -3,7 +3,7 @@ title: Changing how ASP.NET generates OpenAPI schema names
 slug: changing-how-aspnet-generates-openapi-schema-names
 description: Preventing any naming conflicts in the OpenAPI documentation by ensuring that each schema name is uniquely identified by its full name.
 date: 2026-01-29
-tags: .NET, OpenAPI
+tags: .NET, ASP.NET, OpenAPI
 ---
 
 By default, [ASP.NET generates OpenAPI](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview) schema names based on the names of your models. However, there are scenarios where you might want to customize these names to better fit your API design. In my case, to avoid naming conflicts. In this post we'll explore how to change the way ASP.NET generates OpenAPI schema names.

@@ -131,6 +131,32 @@ test('finds, opens and reads the same topic guide', async ({ page }) => {
 	);
 });
 
+test('finds, opens and reads the same field note', async ({ page }) => {
+	await page.goto('/');
+	await waitForTools(page);
+	const slug = 'every-postgres-row-has-a-version-xmin';
+	const type = 'field-note';
+	const search = await execute(page, 'search_content', {
+		type,
+		query: 'entity-framework',
+		limit: 1,
+	});
+	expect(search).toMatchObject({
+		results: [{ type, slug, markdownUrl: expect.stringContaining(`/field-notes/${slug}.md`) }],
+	});
+	const note = await execute(page, 'get_content', { type, slug });
+	expect(note).toMatchObject({
+		type,
+		slug,
+		markdown: expect.stringContaining('DbUpdateConcurrencyException'),
+	});
+	await execute(page, 'navigate', { page: 'field-notes' });
+	await expect(page).toHaveURL('/field-notes');
+	await execute(page, 'navigate', { page: type, slug });
+	await expect(page).toHaveURL(`/field-notes/${slug}`);
+	expect(await execute(page, 'get_content')).toEqual(note);
+});
+
 test('navigates to pages', async ({ page }) => {
 	await page.goto('/');
 	await waitForTools(page);

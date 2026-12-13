@@ -16,7 +16,7 @@ interface TestPost {
 	date: string;
 	modified?: string;
 	html?: string;
-	outgoingSlugs?: string[];
+	outgoingPaths?: string[];
 	series?: { name: string };
 }
 
@@ -41,7 +41,7 @@ describe.sequential('blog post cache', () => {
 					modified: source.modified,
 					tags: [],
 					toc: [],
-					outgoingSlugs: source.outgoingSlugs ?? [],
+					outgoingPaths: source.outgoingPaths ?? [],
 					translations: [],
 					series: source.series,
 				},
@@ -62,7 +62,7 @@ describe.sequential('blog post cache', () => {
 			title: 'First',
 			slug: 'first',
 			date: '2024-01-01',
-			outgoingSlugs: ['second'],
+			outgoingPaths: ['/blog/second'],
 			series: { name: 'Example series' },
 		});
 		writePost({
@@ -97,7 +97,7 @@ describe.sequential('blog post cache', () => {
 			title: 'First',
 			slug: 'first',
 			date: '2024-01-01',
-			outgoingSlugs: ['second'],
+			outgoingPaths: ['/blog/second'],
 		});
 		writePost({ title: 'Second', slug: 'second', date: '2024-01-02' });
 
@@ -109,7 +109,7 @@ describe.sequential('blog post cache', () => {
 			title: 'Second updated',
 			slug: 'second',
 			date: '2024-01-02',
-			outgoingSlugs: ['first'],
+			outgoingPaths: ['/blog/first'],
 		});
 		const first = await readPostBySlug('first');
 

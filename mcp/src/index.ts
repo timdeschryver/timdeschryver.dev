@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
 import { handleA2ARequest } from './a2a';
-import { markdownPath, searchContent } from './content';
+import { contentTypes, markdownPath, searchContent } from './content';
 import { serverCard, serverCardMediaType, serverInfo } from './server-card';
 import { fetchContentIndex, fetchText, formatItem } from './site';
 
@@ -30,7 +30,7 @@ export default {
 function createServer(siteUrl: string) {
 	const server = new McpServer(serverInfo, {
 		instructions:
-			'Use search_content to find topic guides, blog posts and developer bits by Tim Deschryver about .NET, Angular, testing, and AI-assisted development, then read_content to read one as Markdown. Cite the canonical URL (without the .md suffix).',
+			'Use search_content to find topic guides, blog posts, field notes and developer bits by Tim Deschryver about .NET, Angular, testing, and AI-assisted development, then read_content to read one as Markdown. Cite the canonical URL (without the .md suffix).',
 	});
 
 	server.registerTool(
@@ -38,7 +38,7 @@ function createServer(siteUrl: string) {
 		{
 			title: 'Search content',
 			description:
-				'Searches topic guides, blog posts and developer bits by title, topic, description, heading and API name. Without a query, returns the most recent content.',
+				'Searches topic guides, blog posts, field notes and developer bits by title, topic, description, heading and API name. Without a query, returns the most recent content.',
 			inputSchema: z.object({
 				query: z
 					.string()
@@ -47,9 +47,9 @@ function createServer(siteUrl: string) {
 						'Keywords, an API name or a question, e.g. "How do I test Angular signal inputs?"',
 					),
 				type: z
-					.enum(['blog', 'bit', 'guide'])
+					.enum(contentTypes)
 					.optional()
-					.describe('Return only blog posts, short developer bits or curated topic guides'),
+					.describe('Return only blog posts, field notes, developer bits or curated topic guides'),
 				topic: z
 					.string()
 					.optional()
@@ -71,7 +71,7 @@ function createServer(siteUrl: string) {
 		{
 			title: 'Read content',
 			description:
-				'Returns a topic guide, blog post or developer bit as Markdown, including its front matter.',
+				'Returns a topic guide, blog post, field note or developer bit as Markdown, including its front matter.',
 			inputSchema: z.object({
 				url: z
 					.string()
@@ -107,7 +107,7 @@ function createServer(siteUrl: string) {
 		{
 			title: 'Content index',
 			description:
-				'All topic guides, blog posts and developer bits with their date, topics and description',
+				'All topic guides, blog posts, field notes and developer bits with their date, topics and description',
 			mimeType: 'text/plain',
 		},
 		async (uri) => ({

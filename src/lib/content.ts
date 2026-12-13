@@ -4,7 +4,8 @@ import frontmatter from 'front-matter';
 import type { TOC, BlogSeries } from './models';
 
 export interface MarkdownMetadata {
-	outgoingSlugs: string[];
+	/** The paths of the internal links, for example `/bits/http-files` */
+	outgoingPaths: string[];
 	title: string;
 	slug: string;
 	date: string;
@@ -50,7 +51,7 @@ export function extractFrontmatter(markdown: string): {
 	const metadata: MarkdownMetadata = {
 		...attributes,
 		description: result.attributes.description ?? '',
-		outgoingSlugs: [],
+		outgoingPaths: [],
 		toc: [],
 		tags: [],
 	};

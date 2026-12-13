@@ -6,9 +6,9 @@ const article = 'blog/a-post/index.md';
 const playwright = { name: 'Playwright', slug: 'playwright' };
 const ngrx = { name: 'NgRx', slug: 'ngrx' };
 
-function snapshot(guides: { slug: string; name: string }[], tags?: string) {
+function snapshot(guides: { slug: string; name: string }[], tags?: string, file = article) {
 	const files = new Map([[registry, JSON.stringify(guides)]]);
-	if (tags) files.set(article, `---\ntags: ${tags}\n---\n\ntags: not metadata`);
+	if (tags) files.set(file, `---\ntags: ${tags}\n---\n\ntags: not metadata`);
 	return (path: string) => files.get(path);
 }
 
@@ -45,7 +45,20 @@ test('uses the tags on both sides of a post edit, including removal and addition
 	]);
 });
 
-test('reports template changes for all guides, and keeps bit and asset changes separate', () => {
+test.each(['bits', 'field-notes'])('updates old and new guides on changes to %s', (section) => {
+	const file = `${section}/example/index.md`;
+	const guides = [playwright, { name: 'Entity Framework', slug: 'entity-framework' }];
+	const before = snapshot(guides, 'playwright', file);
+	const after = snapshot(guides, 'dotnet, entity-framework', file);
+	expect(indexNowPaths([file], before, after)).toEqual([
+		`/${section}`,
+		`/${section}/example`,
+		'/topics/entity-framework',
+		'/topics/playwright',
+	]);
+});
+
+test('reports template changes for all guides, and keeps unrelated changes separate', () => {
 	const read = snapshot([ngrx, playwright], 'Playwright');
 	expect(indexNowPaths(['src/routes/topics/[slug]/+page.svelte'], read, read)).toEqual([
 		'/topics/ngrx',
@@ -56,5 +69,9 @@ test('reports template changes for all guides, and keeps bit and asset changes s
 		'/bits/a-bit',
 		'/blog',
 		'/blog/a-post',
+	]);
+	expect(indexNowPaths(['field-notes/a-note/index.md'], read, read)).toEqual([
+		'/field-notes',
+		'/field-notes/a-note',
 	]);
 });

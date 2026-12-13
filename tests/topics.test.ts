@@ -2,17 +2,16 @@ import { expect, test } from '@playwright/test';
 import { contentItems, parseContentIndex, searchContent } from '../mcp/src/content';
 import { topics } from '../src/lib/topics';
 
-test('guides link to each tagged article once, in the same order across formats', async ({
+test('guides link to each tagged article and short read once, in the same order across formats', async ({
 	page,
 	request,
 }) => {
 	const sitemap = await (await request.get('/sitemap.xml')).text();
 	const index = await (await request.get('/llms.txt')).text();
 	const summaries = parseContentIndex(index);
-	const posts = summaries.filter((item) => item.type === 'blog');
 	const jsonIndex = contentItems(
 		await (await request.get('/content.json')).json(),
-		new URL(posts[0].url).origin,
+		new URL(summaries[0].url).origin,
 	);
 	const guides = (items: typeof summaries) => items.filter((item) => item.type === 'guide');
 	expect(guides(jsonIndex)).toEqual(guides(summaries));
@@ -20,9 +19,15 @@ test('guides link to each tagged article once, in the same order across formats'
 
 	for (const { name, slug } of topics) {
 		const path = `/topics/${slug}`;
-		const expected = posts
-			.filter((post) => post.topics.some((tag) => tag.toLowerCase() === name.toLowerCase()))
-			.map((post) => new URL(post.url).pathname);
+		const tagged = summaries.filter(
+			(item) =>
+				item.type !== 'guide' &&
+				item.topics.some((tag) => tag.toLowerCase().replaceAll('-', ' ') === name.toLowerCase()),
+		);
+		const expected = tagged.map((item) => new URL(item.url).pathname);
+		const shortReads = tagged
+			.filter((item) => item.type !== 'blog')
+			.sort((a, b) => b.date.localeCompare(a.date));
 
 		await page.goto(path);
 		await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
@@ -47,6 +52,12 @@ test('guides link to each tagged article once, in the same order across formats'
 				anchors.map((a) => new URL((a as HTMLAnchorElement).href).pathname),
 			);
 		expect([...links].sort()).toEqual(expected.sort());
+		await expect(page.getByRole('heading', { name: 'Short reads' })).toHaveCount(
+			shortReads.length ? 1 : 0,
+		);
+		expect(links.slice(links.length - shortReads.length)).toEqual(
+			shortReads.map((item) => new URL(item.url).pathname),
+		);
 		const json = await page.locator('script[type="application/ld+json"]').textContent();
 		const list = JSON.parse(json!)['@graph'].find(
 			(node: { '@type': string }) => node['@type'] === 'ItemList',
@@ -57,10 +68,30 @@ test('guides link to each tagged article once, in the same order across formats'
 
 		const markdown = await (await request.get(`${path}.md`)).text();
 		expect(markdown).toContain(`canonical: ${canonical}`);
+		expect(markdown.includes('## Short reads')).toBe(Boolean(shortReads.length));
 		expect(
 			[...markdown.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(([, url]) => new URL(url).pathname),
 		).toEqual(links);
 	}
+});
+
+test('the Entity Framework guide connects the xmin field note and the older bits', async ({
+	page,
+}) => {
+	await page.goto('/topics/entity-framework');
+	const shortReads = page
+		.locator('main section')
+		.filter({ has: page.getByRole('heading', { name: 'Short reads' }) });
+	await expect(shortReads.locator('a[href^="/bits/"]')).toHaveCount(7);
+	await expect(shortReads.getByText('Field Note', { exact: true })).toBeVisible();
+	await shortReads.getByRole('link', { name: /PostgreSQL xmin/ }).click();
+	await page.getByRole('link', { name: '#Entity Framework' }).click();
+	await expect(page).toHaveURL('/topics/entity-framework');
+	await shortReads.locator('a[href="/bits/bulk-updates-in-entity-framework"]').click();
+	await expect(page.getByRole('link', { name: '#entity-framework' })).toHaveAttribute(
+		'href',
+		'/topics/entity-framework',
+	);
 });
 
 test('readers can navigate from the homepage and blog to a guide and back from an article', async ({

@@ -368,22 +368,37 @@ main > :where(article.post) > h6 {
 	text-wrap: balance;
 }
 
-/* Long-form content (blog posts and bits): a clear heading scale, with more room above a
+/* Long-form content (blog posts, bits and field notes): a clear heading scale, with more room above a
    heading than below it, so sections read as groups instead of evenly spaced blocks. */
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > h2,
+:is(
+		main[data-segment^='blog/'],
+		main[data-segment^='bits/'] > article,
+		main[data-segment^='field-notes/'] > article
+	)
+	> h2,
 main[data-segment^='blog/'] > article > h2 {
 	margin-top: 2.1em;
 	font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.85rem);
 }
 
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > h3,
+:is(
+		main[data-segment^='blog/'],
+		main[data-segment^='bits/'] > article,
+		main[data-segment^='field-notes/'] > article
+	)
+	> h3,
 main[data-segment^='blog/'] > article > h3 {
 	margin-top: 2em;
 	font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.45rem);
 	letter-spacing: -0.015em;
 }
 
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(h4, h5, h6),
+:is(
+		main[data-segment^='blog/'],
+		main[data-segment^='bits/'] > article,
+		main[data-segment^='field-notes/'] > article
+	)
+	> :is(h4, h5, h6),
 main[data-segment^='blog/'] > article > :is(h4, h5, h6) {
 	margin-top: 1.8em;
 	font-size: 1.2rem;
@@ -391,15 +406,31 @@ main[data-segment^='blog/'] > article > :is(h4, h5, h6) {
 }
 
 /* Hanging markers: wrapped lines align with the text instead of running under the bullet. */
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(ul, ol),
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) > :is(ul, ol) :is(ul, ol),
+:is(
+		main[data-segment^='blog/'],
+		main[data-segment^='bits/'] > article,
+		main[data-segment^='field-notes/'] > article
+	)
+	> :is(ul, ol),
+:is(
+		main[data-segment^='blog/'],
+		main[data-segment^='bits/'] > article,
+		main[data-segment^='field-notes/'] > article
+	)
+	> :is(ul, ol)
+	:is(ul, ol),
 main[data-segment^='blog/'] > article > :is(ul, ol),
 main[data-segment^='blog/'] > article > :is(ul, ol) :is(ul, ol) {
 	padding-left: 1.4em;
 	list-style-position: outside;
 }
 
-:is(main[data-segment^='blog/'], main[data-segment^='bits/'] > article) li::marker {
+:is(
+		main[data-segment^='blog/'],
+		main[data-segment^='bits/'] > article,
+		main[data-segment^='field-notes/'] > article
+	)
+	li::marker {
 	color: var(--text-color-light);
 }
 

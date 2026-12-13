@@ -3,7 +3,7 @@ title: Show stacktrace when dotnet core API doesn't start
 slug: show-stacktrace-when-dotnet-core-api-doesnt-start
 description: A snippet on how to get a stacktrace when a .NET Api fails to start.
 date: 2020-07-22
-tags: .NET, debugging
+tags: .NET, ASP.NET, debugging
 ---
 
 ## Show stacktrace when dotnet core API doesn't start

@@ -5,7 +5,7 @@ description: Implementing custom cache middleware to prevent non-200 responses f
 author: Tim Deschryver
 date: 2021-07-19
 modified: 2021-07-22
-tags: .NET, csharp, api
+tags: .NET, ASP.NET, csharp, api
 ---
 
 We encountered a problem where we were sending response cache headers to the client for non-successful requests.

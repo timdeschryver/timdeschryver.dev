@@ -8,7 +8,11 @@ for (const filepath of getChangedFiles()) {
 			continue;
 		}
 
-		if (!filepath.includes('blog') && !filepath.includes('bits')) {
+		if (
+			!filepath.includes('blog') &&
+			!filepath.includes('bits') &&
+			!filepath.includes('field-notes')
+		) {
 			continue;
 		}
 

@@ -5,7 +5,7 @@ description: Challenging the status quo with some thoughts on the new .NET Minim
 author: Tim Deschryver
 date: 2021-09-27
 modified: 2022-03-17
-tags: .NET, architecture, csharp, minimal api
+tags: .NET, ASP.NET, architecture, csharp, minimal api
 translations:
   - language: ru
     url: https://habr.com/ru/companies/skbkontur/articles/723840/

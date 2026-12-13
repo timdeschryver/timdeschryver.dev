@@ -1,10 +1,11 @@
 import { sortByDate, traverseFolder } from '#lib/content.js';
 import { ISODate } from '#lib/formatters.js';
 import { parseFileToHtmlAndMeta } from '#lib/markdown.js';
+import type { LinkedContent } from '#lib/related-links.js';
 
 const bitsPath = 'bits';
 
-const bits: {
+export interface Bit {
 	html: string;
 	metadata: {
 		title: string;
@@ -13,20 +14,12 @@ const bits: {
 		date: string;
 		tags: string[];
 	};
-}[] = [];
+	outgoingPaths: string[];
+}
 
-export async function readBits(): Promise<
-	{
-		html: string;
-		metadata: {
-			title: string;
-			slug: string;
-			description: string;
-			date: string;
-			tags: string[];
-		};
-	}[]
-> {
+const bits: Bit[] = [];
+
+export async function readBits(): Promise<Bit[]> {
 	if (bits.length) {
 		return bits;
 	}
@@ -59,12 +52,22 @@ export async function readBits(): Promise<
 					date: ISODate(metadata.date),
 					tags: tags.map((t) => t.toLowerCase()),
 				},
+				outgoingPaths: metadata.outgoingPaths,
 			};
 		})
 		.sort(sortByDate);
 
 	bits.push(...bitsSorted);
 	return bitsSorted;
+}
+
+export function linkedBit(bit: Bit): LinkedContent {
+	return {
+		type: 'bit',
+		slug: bit.metadata.slug,
+		title: bit.metadata.title,
+		outgoingPaths: bit.outgoingPaths,
+	};
 }
 
 function createDescription(html: string, fallback: string) {

@@ -1,5 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { TAG_COLORS, readPostBySlug } from '../_posts';
+import { relatedLinks, type RelatedLink } from '#lib/related-links.js';
+import { readLinkedNotes } from '../../_related';
+import { TAG_COLORS, linkedPost, readPostBySlug } from '../_posts';
 import * as fs from 'fs';
 import type { PageServerLoad } from './$types';
 
@@ -55,10 +57,19 @@ export const load: PageServerLoad = async ({ params }) => {
 	// }
 
 	const contributors = getContributors(post.metadata.slug);
+	// The links between the posts are resolved while reading the posts
+	const relatedPosts = [...post.metadata.outgoingLinks, ...post.metadata.incomingLinks].map(
+		(link): RelatedLink => ({ type: 'blog', ...link }),
+	);
+	const related = [
+		...new Map(relatedPosts.map((link) => [link.slug, link])).values(),
+		...relatedLinks(linkedPost(post), await readLinkedNotes()),
+	];
 	return {
 		post: {
 			html,
 			hasTldr: Boolean(post.tldr),
+			related,
 			metadata: {
 				...post.metadata,
 				toc: post.metadata.toc.filter(({ level }) => level < 4),

@@ -3,7 +3,7 @@ title: "Let's make our SPA more secure by setting up a .NET BFF with Duende and 
 slug: lets-make-our-spa-more-secure-by-setting-up-a-net-bff-with-duende-and-auth0
 description: To improve the security of our Single Page Applications, let's ditch the access tokens in the browser and make the Backend for Frontend (BFF) responsible for the authentication process using the Authorization Code flow with PKCE. To achieve this, we'll use the Duende.BFF NuGet package and let it communicate with Auth0.
 date: 2023-04-11
-tags: .NET, BFF, Architecture, Auth0, Duende
+tags: .NET, ASP.NET, BFF, Architecture, Auth0, Duende
 ---
 
 The Backend for Frontend (BFF) architecture is gaining popularity for multiple reasons.

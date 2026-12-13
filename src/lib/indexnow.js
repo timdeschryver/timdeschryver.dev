@@ -1,9 +1,14 @@
 // IndexNow runs without dependencies or a build in the notification job.
+import { normalizeTag } from '../../mcp/src/tags.ts';
+
 const topicFile = 'src/lib/topics.json';
+const tagFile = 'mcp/src/tags.ts';
 export const indexNowSources = [
 	'blog',
 	'bits',
+	'field-notes',
 	topicFile,
+	tagFile,
 	'src/lib/topics.ts',
 	'src/routes/topics',
 ];
@@ -19,7 +24,8 @@ export function indexNowPaths(files, readBefore, readAfter) {
 	const before = topicsAt(readBefore);
 	const after = topicsAt(readAfter);
 	const templateChanged = files.some(
-		(path) => path.startsWith('src/routes/topics/') || path === 'src/lib/topics.ts',
+		(path) =>
+			path.startsWith('src/routes/topics/') || path === 'src/lib/topics.ts' || path === tagFile,
 	);
 	for (const slug of new Set([...before.keys(), ...after.keys()])) {
 		if (templateChanged || JSON.stringify(before.get(slug)) !== JSON.stringify(after.get(slug))) {
@@ -28,7 +34,7 @@ export function indexNowPaths(files, readBefore, readAfter) {
 	}
 
 	for (const file of files) {
-		const [, section, slug] = /^(blog|bits)\/([\w-]+)\//.exec(file) ?? [];
+		const [, section, slug] = /^(blog|bits|field-notes)\/([\w-]+)\//.exec(file) ?? [];
 		if (!section) {
 			continue;
 		}
@@ -36,8 +42,8 @@ export function indexNowPaths(files, readBefore, readAfter) {
 		paths.add(`/${section}`);
 		paths.add(`/${section}/${slug}`);
 
-		if (file === `blog/${slug}/index.md`) {
-			// A move or tag change can remove the post from one guide and add it to another.
+		if (file === `${section}/${slug}/index.md`) {
+			// A move or tag change can remove a link from one guide and add it to another.
 			for (const { read, topics } of [
 				{ read: readBefore, topics: before },
 				{ read: readAfter, topics: after },
@@ -46,7 +52,7 @@ export function indexNowPaths(files, readBefore, readAfter) {
 				if (!source) continue;
 				const tags = postTags(source);
 				for (const topic of topics.values()) {
-					if (tags.includes(topic.name.toLowerCase())) paths.add(`/topics/${topic.slug}`);
+					if (tags.includes(normalizeTag(topic.name))) paths.add(`/topics/${topic.slug}`);
 				}
 			}
 		}
@@ -66,7 +72,6 @@ function postTags(source) {
 	const frontmatter = source.split(/^---\s*$/m, 2)[1] ?? '';
 	const tags = /^tags:[ \t]*(.*(?:\r?\n[ \t]*-[ \t]+.*)*)/m.exec(frontmatter)?.[1] ?? '';
 	return tags
-		.toLowerCase()
 		.split(/,|\r?\n/)
-		.map((tag) => tag.trim().replace(/^[-[\s'"]+|[\]\s'"]+$/g, ''));
+		.map((tag) => normalizeTag(tag.replace(/^[-[\s'"]+|[\]\s'"]+$/g, '')));
 }

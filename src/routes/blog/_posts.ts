@@ -5,6 +5,7 @@ import { ISODate } from '#lib/formatters.js';
 import { publicUrl } from '#lib/variables.js';
 import { createHash } from 'crypto';
 import type { TOC, SeriesPost, BlogSeries } from '#lib/models.js';
+import type { LinkedContent } from '#lib/related-links.js';
 
 const blogPath = 'blog';
 const cacheDir = '.blog-cache';
@@ -21,7 +22,7 @@ export interface BlogPostMetadata {
 	canonical: string;
 	outgoingLinks: { slug: string; title: string }[];
 	incomingLinks: { slug: string; title: string }[];
-	outgoingSlugs: string[];
+	outgoingPaths: string[];
 	translations: { url: string; author: string; profile: string; language: string }[];
 	toc: TOC[];
 	author: string;
@@ -100,7 +101,7 @@ async function processFullPost(files: PostFile[]): Promise<BlogPost | null> {
 		modified: result.metadata.modified,
 		tags: result.metadata.tags,
 		toc: result.metadata.toc,
-		outgoingSlugs: result.metadata.outgoingSlugs,
+		outgoingPaths: result.metadata.outgoingPaths,
 		translations: result.metadata.translations ?? [],
 		series: result.metadata.series,
 		ai: result.metadata.ai,
@@ -114,7 +115,7 @@ async function processFullPost(files: PostFile[]): Promise<BlogPost | null> {
 		metadata: {
 			...finalMetadata,
 			toc: result.metadata.toc || [],
-			outgoingSlugs: result.metadata.outgoingSlugs || [],
+			outgoingPaths: result.metadata.outgoingPaths || [],
 		},
 	};
 }
@@ -127,7 +128,7 @@ interface ProcessedMetadata {
 	modified?: string;
 	tags: string[];
 	toc: TOC[];
-	outgoingSlugs: string[];
+	outgoingPaths: string[];
 	translations: { url: string; author: string; profile: string; language: string }[];
 	series?: BlogSeries;
 	ai?: string;
@@ -151,7 +152,7 @@ function createPostMetadata(metadata: ProcessedMetadata): BlogPostMetadata {
 		canonical,
 		outgoingLinks: [],
 		incomingLinks: [],
-		outgoingSlugs: metadata.outgoingSlugs || [],
+		outgoingPaths: metadata.outgoingPaths || [],
 		translations: metadata.translations || [],
 		toc: metadata.toc || [],
 		author: 'Tim Deschryver',
@@ -191,7 +192,7 @@ function addPostLinks(posts: BlogPost[]): void {
 	for (const post of posts) {
 		const incomingLinks = new Set([
 			...posts
-				.filter((p) => p.metadata.outgoingSlugs?.includes(post.metadata.slug))
+				.filter((p) => p !== post && p.metadata.outgoingPaths?.includes(postPath(post)))
 				.map((p) => ({
 					slug: p.metadata.slug,
 					title: p.metadata.title,
@@ -200,7 +201,7 @@ function addPostLinks(posts: BlogPost[]): void {
 
 		const outgoingLinks = new Set([
 			...posts
-				.filter((p) => post.metadata.outgoingSlugs?.includes(p.metadata.slug))
+				.filter((p) => p !== post && post.metadata.outgoingPaths?.includes(postPath(p)))
 				.map((p) => ({
 					slug: p.metadata.slug,
 					title: p.metadata.title,
@@ -210,6 +211,20 @@ function addPostLinks(posts: BlogPost[]): void {
 		post.metadata.incomingLinks.push(...incomingLinks);
 		post.metadata.outgoingLinks.push(...outgoingLinks);
 	}
+}
+
+// The slug alone can also be the slug of a bit or a field note
+function postPath(post: BlogPost): string {
+	return `/blog/${post.metadata.slug}`;
+}
+
+export function linkedPost(post: BlogPost): LinkedContent {
+	return {
+		type: 'blog',
+		slug: post.metadata.slug,
+		title: post.metadata.title,
+		outgoingPaths: post.metadata.outgoingPaths,
+	};
 }
 
 export async function readPostSummaries(): Promise<BlogPostSummary[]> {
@@ -235,7 +250,7 @@ export async function readPostSummaries(): Promise<BlogPostSummary[]> {
 				modified: metadata.modified,
 				tags: metadata.tags,
 				toc: metadata.toc,
-				outgoingSlugs: metadata.outgoingSlugs,
+				outgoingPaths: metadata.outgoingPaths,
 				translations: metadata.translations || [],
 				series: metadata.series,
 			});

@@ -10,6 +10,7 @@
 	import Actions from '#lib/Actions.svelte';
 	import BlogSeries from '#lib/BlogSeries.svelte';
 	import AiNote from '#lib/AiNote.svelte';
+	import RelatedLinks from '#lib/RelatedLinks.svelte';
 	import codeBlockLifeCycle from '#lib/code-block-lifecycle.svelte.js';
 	import copyLifeCycle from '#lib/copy-lifecycle.svelte.js';
 	import Ad from '#lib/Ad.svelte';
@@ -22,11 +23,6 @@
 
 	let { data } = $props();
 	const post = $derived(data.post);
-	const relatedLinks = $derived.by(() => {
-		const links = [...post.metadata.outgoingLinks, ...post.metadata.incomingLinks];
-		return [...new Map(links.map((link) => [link.slug, link])).values()];
-	});
-
 	const showTldr = $derived(() => blog.blog?.state === 'tldr');
 	let tldrHtml = $state<string | null>(null);
 	let tldrError = $state(false);
@@ -373,16 +369,7 @@
 			</ul>
 		{/if}
 
-		{#if relatedLinks.length}
-			<h2>Related articles</h2>
-			<ul class="mt-0" data-sveltekit-reload>
-				{#each relatedLinks as link (link.slug)}
-					<li>
-						<a href={resolve('/blog/[slug]', { slug: link.slug })} class="mark">{link.title}</a>
-					</li>
-				{/each}
-			</ul>
-		{/if}
+		<RelatedLinks links={post.related} />
 	{/if}
 
 	{#if post.metadata.translations.length > 0 && !sideNavsVisible()}

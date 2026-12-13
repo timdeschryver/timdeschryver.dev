@@ -2,7 +2,9 @@ import { publicUrl } from '#lib/variables.js';
 import { error } from '@sveltejs/kit';
 import { existsSync } from 'node:fs';
 import sharp from 'sharp';
-import { readBits } from '../_bits';
+import { relatedLinks } from '#lib/related-links.js';
+import { readLinkedContent } from '../../_related';
+import { linkedBit, readBits } from '../_bits';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -20,8 +22,8 @@ export const load: PageServerLoad = async ({ params }) => {
 			}
 		: null;
 	return {
+		related: relatedLinks(linkedBit(bit), await readLinkedContent()),
 		bit: {
-			...bit,
 			html: bit.html.replace(/<h1.*?>.*?<\/h1>/s, ''),
 			metadata: {
 				...bit.metadata,

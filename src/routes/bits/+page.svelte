@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Head from '#lib/Head.svelte';
+	import { contentFilter } from '#lib/content-filter.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -25,39 +26,7 @@
 		});
 	});
 
-	let queryParts = $derived(
-		(query || '')
-			.split(/\s+/)
-			.map((part) => part.toLowerCase())
-			.filter(Boolean),
-	);
-
-	function tagClicked(tag: string) {
-		const normalizedTag = tag.toLowerCase();
-
-		if (queryParts.includes(normalizedTag)) {
-			query = queryParts.filter((q) => q !== normalizedTag).join(' ');
-		} else {
-			query = query ? `${query.trim()} ${tag}` : tag;
-		}
-	}
-
-	function tagSelected(tag: string) {
-		return queryParts.includes(tag.toLowerCase());
-	}
-
-	function bitMatchesQuery(bit: {
-		metadata: { title: string; description: string; tags: string[] };
-	}) {
-		const title = bit.metadata.title.toLowerCase();
-		const description = bit.metadata.description.toLowerCase();
-		const tags = bit.metadata.tags.map((tag) => tag.toLowerCase());
-
-		return queryParts.every(
-			(queryPart) =>
-				tags.includes(queryPart) || title.includes(queryPart) || description.includes(queryPart),
-		);
-	}
+	const search = $derived(contentFilter(query));
 </script>
 
 <Head
@@ -80,9 +49,9 @@
 	<div class="mt-normal">
 		{#each tags as tag (tag)}
 			<button
-				class:active={queryParts && tagSelected(tag)}
-				aria-pressed={Boolean(queryParts && tagSelected(tag))}
-				onclick={() => tagClicked(tag)}
+				class:active={search.hasTag(tag)}
+				aria-pressed={search.hasTag(tag)}
+				onclick={() => (query = search.toggleTag(tag))}
 			>
 				# {tag}
 			</button>
@@ -92,7 +61,7 @@
 
 <ol class="bits-list">
 	{#each bits as bit, i (bit.metadata.slug)}
-		{#if queryParts.length === 0 || bitMatchesQuery(bit)}
+		{#if !query || search.matches(bit.metadata)}
 			<li>
 				<article class="bit">
 					<span class="bit-order" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>

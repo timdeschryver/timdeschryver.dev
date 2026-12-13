@@ -4,7 +4,7 @@ slug: the-simplicity-of-net-endpoints
 description: Keepings it simple with ASP.NET Endpoints and its dependency system
 author: Tim Deschryver
 date: 2021-10-05
-tags: .NET, csharp, architecture
+tags: .NET, ASP.NET, csharp, architecture
 ---
 
 In this post, we continue where we left off in [Maybe it's time to rethink our project structure with ASP.NET 6](/blog/maybe-its-time-to-rethink-our-project-structure-with-dot-net-6), and we're going to take a closer look at an Endpoint.

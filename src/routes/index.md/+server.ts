@@ -1,10 +1,16 @@
+import { fieldNotesSection } from '#lib/field-notes.js';
 import { markdownPage, markdownResponse, topicLinks } from '#lib/markdown-pages.js';
 import { publicUrl } from '#lib/variables.js';
+import { readFieldNotes } from '../field-notes/_field-notes';
 
 export const prerender = true;
 
 // The Markdown version of the home page (src/routes/+page.svelte), keep both in sync
-export function GET() {
+export async function GET() {
+	// The section is left out until there is a field note to list
+	const fieldNotesLink = (await readFieldNotes()).length
+		? `\n- [${fieldNotesSection.title}](${publicUrl('/field-notes')}): How my team and I use Aspire with a .NET and Angular stack to solve everyday problems in production, and how coding agents change the way we build software`
+		: '';
 	const page = {
 		title: 'Tim Deschryver - .NET and Angular Software Engineer',
 		description:
@@ -36,7 +42,7 @@ ${topicLinks()}
 
 ## Recognition
 
-Recognized by Microsoft as a [Most Valuable Professional (MVP)](https://mvp.microsoft.com/en-us/PublicProfile/5004452?fullName=Tim%20Deschryver).
+Recognized by Microsoft as a [Most Valuable Professional (MVP)](https://mvp.microsoft.com/en-us/PublicProfile/5004452?fullName=Tim%20Deschryver), in the category Dev Technologies.
 
 ## Beyond code
 
@@ -61,7 +67,7 @@ Exploring better ways for teams to collaborate and make decisions.
 
 ## Main sections
 
-- [Blog](${publicUrl('/blog')}): Long-form technical articles
+- [Blog](${publicUrl('/blog')}): Long-form technical articles${fieldNotesLink}
 - [Developer Bits](${publicUrl('/bits')}): Concise technical notes and examples
 - [llms.txt](${publicUrl('/llms.txt')}): Index of all articles, with links to their Markdown versions
 

@@ -3,6 +3,7 @@ import { topics, hasTopic } from '#lib/topics.js';
 import { publicUrl } from '#lib/variables.js';
 import { readPosts } from '../blog/_posts';
 import { readBits } from '../bits/_bits';
+import { readFieldNotes } from '../field-notes/_field-notes';
 import { execFileSync } from 'node:child_process';
 
 export const prerender = true;
@@ -10,7 +11,8 @@ export const prerender = true;
 export async function GET() {
 	const posts = await readPosts();
 	const bits = await readBits();
-	return new Response(generate(posts, bits), {
+	const fieldNotes = await readFieldNotes();
+	return new Response(generate(posts, bits, fieldNotes), {
 		headers: {
 			'Content-Type': 'application/xml',
 		},
@@ -20,12 +22,15 @@ export async function GET() {
 function generate(
 	posts: Awaited<ReturnType<typeof readPosts>>,
 	bits: Awaited<ReturnType<typeof readBits>>,
+	fieldNotes: Awaited<ReturnType<typeof readFieldNotes>>,
 ) {
 	const latestPostDate = latestDate(
 		posts.map((post) => post.metadata.modified || post.metadata.date),
 	);
 	const latestBitDate = latestDate(bits.map((bit) => bit.metadata.date));
-	const latestContentDate = latestDate([latestPostDate, latestBitDate]);
+	const fieldNoteDates = fieldNotes.map(({ metadata }) => metadata.modified || metadata.date);
+	const latestContentDate = latestDate([latestPostDate, latestBitDate, ...fieldNoteDates]);
+	const guideContent = [...posts, ...fieldNotes, ...bits];
 	const nodes = [
 		{
 			loc: publicUrl(),
@@ -35,9 +40,9 @@ function generate(
 			loc: publicUrl(`/topics/${topic.slug}`),
 			date: latestDate([
 				topic.modified,
-				...posts
+				...guideContent
 					.filter(({ metadata }) => hasTopic(metadata.tags, topic))
-					.map(({ metadata }) => metadata.modified || metadata.date),
+					.map(({ metadata }) => ('modified' in metadata && metadata.modified) || metadata.date),
 			]),
 		})),
 		...posts.map((post) => ({
@@ -52,6 +57,14 @@ function generate(
 			loc: publicUrl('/bits'),
 			date: latestBitDate,
 		},
+		...fieldNotes.map(({ metadata }) => ({
+			loc: publicUrl(`/field-notes/${metadata.slug}`),
+			date: metadata.modified || metadata.date,
+		})),
+		// The overview is only worth indexing when it lists a field note
+		...(fieldNotes.length
+			? [{ loc: publicUrl('/field-notes'), date: latestDate(fieldNoteDates) }]
+			: []),
 		{
 			loc: publicUrl('/blog'),
 			date: latestPostDate,

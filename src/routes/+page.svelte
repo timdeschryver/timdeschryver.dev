@@ -124,7 +124,7 @@
 							href="https://mvp.microsoft.com/en-us/PublicProfile/5004452?fullName=Tim%20Deschryver"
 							rel="external">Most Valuable Professional (MVP)</a
 						></strong
-					>.
+					>, in the category Dev Technologies.
 				</p>
 			</dd>
 		</div>

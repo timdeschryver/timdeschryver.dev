@@ -1,8 +1,10 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { publicUrl } from '#lib/variables.js';
+import { contentHref } from '#lib/content-href.js';
 import {
 	contentItems,
+	contentTypes,
 	searchContent as searchIndex,
 	type ContentIndex,
 	type ContentType,
@@ -34,7 +36,7 @@ const tools: ModelContextTool[] = [
 		name: 'search_content',
 		title: 'Search articles and guides',
 		description:
-			"Search Tim Deschryver's topic guides, blog posts and developer bits by relevance. Without a query, returns the most recent content.",
+			"Search Tim Deschryver's topic guides, blog posts, field notes and developer bits by relevance. Without a query, returns the most recent content.",
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -45,7 +47,7 @@ const tools: ModelContextTool[] = [
 				},
 				type: {
 					type: 'string',
-					enum: ['all', 'blog', 'bit', 'guide'],
+					enum: ['all', ...contentTypes],
 					description: 'The kind of content to search, defaults to all',
 				},
 				from: {
@@ -74,13 +76,13 @@ const tools: ModelContextTool[] = [
 		name: 'get_content',
 		title: 'Read an article or guide',
 		description:
-			'Get a topic guide, blog post or developer bit as Markdown with front matter. Omit both type and slug to read the current page.',
+			'Get a topic guide, blog post, field note or developer bit as Markdown with front matter. Omit both type and slug to read the current page.',
 		inputSchema: {
 			type: 'object',
 			properties: {
 				type: {
 					type: 'string',
-					enum: ['blog', 'bit', 'guide'],
+					enum: contentTypes,
 					description: 'The kind of content',
 				},
 				slug: {
@@ -98,20 +100,20 @@ const tools: ModelContextTool[] = [
 		name: 'navigate',
 		title: 'Open a page',
 		description:
-			'Open the home page, the blog or developer bits overview, or a specific topic guide, blog post or developer bit.',
+			'Open the home page, an overview (blog, field notes or developer bits), or a specific topic guide, blog post, field note or developer bit.',
 		inputSchema: {
 			type: 'object',
 			properties: {
 				page: {
 					type: 'string',
-					enum: ['home', 'blog', 'bits', 'blog-post', 'bit', 'guide'],
+					enum: ['home', 'blog', 'bits', 'field-notes', 'blog-post', 'bit', 'field-note', 'guide'],
 					description: 'The page to open',
 				},
 				slug: {
 					type: 'string',
 					pattern: slugPattern.source,
 					description:
-						'The slug returned by search_content, required for "blog-post", "bit" and "guide" pages',
+						'The slug returned by search_content, required for "blog-post", "bit", "field-note" and "guide" pages',
 				},
 				query: {
 					type: 'string',
@@ -208,8 +210,12 @@ async function navigate(input: Record<string, unknown>) {
 		case 'bits':
 			await goto(resolve('/bits'));
 			break;
+		case 'field-notes':
+			await goto(resolve('/field-notes'));
+			break;
 		case 'blog-post':
 		case 'bit':
+		case 'field-note':
 		case 'guide':
 			await goto(
 				contentPath(input.page === 'blog-post' ? 'blog' : input.page, slugInput(input.slug)),
@@ -217,7 +223,7 @@ async function navigate(input: Record<string, unknown>) {
 			break;
 		default:
 			throw new Error(
-				'The page must be one of "home", "blog", "bits", "blog-post", "bit" or "guide".',
+				'The page must be one of "home", "blog", "bits", "field-notes", "blog-post", "bit", "field-note" or "guide".',
 			);
 	}
 
@@ -241,12 +247,12 @@ function loadContentIndex() {
 }
 
 function isContentType(type: unknown): type is ContentType {
-	return type === 'blog' || type === 'bit' || type === 'guide';
+	return contentTypes.some((candidate) => candidate === type);
 }
 
 function contentInput(input: Record<string, unknown>): { type: ContentType; slug: string } {
 	if (!isContentType(input.type)) {
-		throw new Error('The type must be "blog", "bit" or "guide".');
+		throw new Error('The type must be "blog", "bit", "field-note" or "guide".');
 	}
 	return { type: input.type, slug: slugInput(input.slug) };
 }
@@ -260,21 +266,24 @@ function slugInput(value: unknown) {
 }
 
 function currentContent(): { type: ContentType; slug: string } {
-	const [, section, slug] = location.pathname.match(/^\/(blog|bits|topics)\/([\w-]+)\/?$/) ?? [];
+	const [, section, slug] =
+		location.pathname.match(/^\/(blog|bits|field-notes|topics)\/([\w-]+)\/?$/) ?? [];
 	if (!section || !slug) {
 		throw new Error('No article or guide is open. Pass the type and slug of the content to read.');
 	}
 	if (section === 'topics') return { type: 'guide', slug };
+	if (section === 'field-notes') return { type: 'field-note', slug };
 	return { type: section === 'blog' ? 'blog' : 'bit', slug };
 }
 
 function contentPath(type: ContentType, slug: string) {
 	if (type === 'guide') return resolve('/topics/[slug]', { slug });
-	return type === 'blog' ? resolve('/blog/[slug]', { slug }) : resolve('/bits/[slug]', { slug });
+	return contentHref(type, slug);
 }
 
 function markdownPath(type: ContentType, slug: string) {
 	if (type === 'guide') return resolve('/topics/[slug].md', { slug });
+	if (type === 'field-note') return resolve('/field-notes/[slug].md', { slug });
 	return type === 'blog'
 		? resolve('/blog/[slug].md', { slug })
 		: resolve('/bits/[slug].md', { slug });

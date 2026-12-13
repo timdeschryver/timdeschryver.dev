@@ -5,7 +5,7 @@ description: Clean validation with MediatR, FluentValidation and the Problem Det
 author: Tim Deschryver
 date: 2021-01-22
 modified: 2022-08-29
-tags: .NET, csharp, architecture, api
+tags: .NET, ASP.NET, csharp, architecture, api
 ---
 
 The key to successful long-term software is a good architectural design.

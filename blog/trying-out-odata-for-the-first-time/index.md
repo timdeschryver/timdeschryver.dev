@@ -4,7 +4,7 @@ slug: trying-out-odata-for-the-first-time
 description: What advantages does OData bring and why should we use it?
 author: Tim Deschryver
 date: 2022-03-21
-tags: .NET, OData, csharp
+tags: .NET, ASP.NET, OData, csharp
 ---
 
 Although OData exists for more than 10 years, I've only heard about it just earlier this week.

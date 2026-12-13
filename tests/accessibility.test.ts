@@ -12,6 +12,8 @@ const pages = [
 		path: '/blog/testing-ai-prompts-and-comparing-models-with-promptfoo',
 	},
 	{ name: 'developer bit', path: '/bits/playwright-v145-makes-you-a-time-wizard' },
+	{ name: 'field notes index', path: '/field-notes' },
+	{ name: 'field note', path: '/field-notes/every-postgres-row-has-a-version-xmin' },
 ];
 
 test('skip link moves keyboard focus to the main content', async ({ page }) => {

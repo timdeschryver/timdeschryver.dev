@@ -313,7 +313,11 @@ describe('Markdown rendering', () => {
 		expect(html).toContain('href="/blog/another-post"');
 		expect(html).toContain('href="/bits/a-useful-bit#example"');
 		expect(html).toContain('href="/blog/absolute-post?source=test#example"');
-		expect(metadata.outgoingSlugs).toEqual(['another-post', 'a-useful-bit', 'absolute-post']);
+		expect(metadata.outgoingPaths).toEqual([
+			'/blog/another-post',
+			'/bits/a-useful-bit',
+			'/blog/absolute-post',
+		]);
 	});
 
 	it('decodes heading entities only once when creating slugs', () => {

@@ -5,7 +5,7 @@ description: How to use functional testing to have confidence in the code you sh
 author: Tim Deschryver
 date: 2020-03-23
 modified: 2022-02-05
-tags: .NET, csharp, testing, xunit
+tags: .NET, ASP.NET, csharp, testing, xunit
 ---
 
 If you've read some of my other blog posts, you probably know that I'm not a big fan of unit tests.

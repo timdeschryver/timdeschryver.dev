@@ -44,7 +44,7 @@ function generate() {
 				id: 'find-articles',
 				name: 'Find articles and guides',
 				description:
-					'Finds topic guides, blog posts and developer bits and returns their title, date, summary and link.',
+					'Finds topic guides, blog posts, field notes and developer bits and returns their title, date, summary and link.',
 				tags: ['search', 'blog', '.NET', 'Angular', 'testing', 'AI-assisted development'],
 				examples: [
 					'Find the Playwright guide',
@@ -56,7 +56,7 @@ function generate() {
 				id: 'read-article',
 				name: 'Read an article or guide',
 				description:
-					'Returns a topic guide, blog post or developer bit as Markdown, including its front matter. Send its URL as returned by find-articles.',
+					'Returns a topic guide, blog post, field note or developer bit as Markdown, including its front matter. Send its URL as returned by find-articles.',
 				tags: ['blog', 'markdown', 'content'],
 				examples: [
 					`Read ${publicUrl('/blog/testing-ai-prompts-and-comparing-models-with-promptfoo')}`,

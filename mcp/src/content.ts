@@ -1,6 +1,8 @@
-// Shared by the static site and the Worker. Keep this module free of dependencies.
+// Shared by the static site and the Worker. Keep this module free of external dependencies.
+import { normalizeTag } from './tags';
 
-export type ContentType = 'blog' | 'bit' | 'guide';
+export const contentTypes = ['blog', 'bit', 'field-note', 'guide'] as const;
+export type ContentType = (typeof contentTypes)[number];
 
 export type ContentSummary = {
 	title: string;
@@ -14,8 +16,9 @@ export type ContentSummary = {
 export type ContentIndex = {
 	posts: ContentSummary[];
 	bits: ContentSummary[];
-	// Older cached indexes predate topic guides.
+	// Older cached indexes predate topic guides and field notes.
 	guides?: ContentSummary[];
+	fieldNotes?: ContentSummary[];
 };
 
 export type ContentItem = Omit<ContentSummary, 'tags'> & {
@@ -35,19 +38,21 @@ export type ContentQuery = {
 const sections: Record<string, ContentType> = {
 	'Topic guides': 'guide',
 	'Blog posts': 'blog',
+	'Field notes': 'field-note',
 	'Developer bits': 'bit',
 };
 
-const paths = { blog: 'blog', bit: 'bits', guide: 'topics' } as const;
+const paths = { blog: 'blog', bit: 'bits', 'field-note': 'field-notes', guide: 'topics' } as const;
 
 // Matches the list items written by contentListItem (src/lib/markdown-pages.ts)
 const itemPattern =
 	/^- \[(?<title>(?:\\.|[^\\\]])+)\]\((?<markdownUrl>[^)\s]+\.md)\) \((?<date>\d{4}-\d{2}-\d{2}); (?:topics: (?<topics>[^)]*)|technical note)\): (?<description>.*)$/;
 
-const contentPathPattern = /^\/(?<section>blog|bits|topics)\/(?<slug>[\w-]+?)(?:\.md)?\/?$/;
+const contentPathPattern =
+	/^\/(?<section>blog|bits|field-notes|topics)\/(?<slug>[\w-]+?)(?:\.md)?\/?$/;
 
 export function contentItems(
-	{ posts, bits, guides = [] }: ContentIndex,
+	{ posts, bits, guides = [], fieldNotes = [] }: ContentIndex,
 	siteUrl: string,
 ): ContentItem[] {
 	function item({ tags, ...summary }: ContentSummary, type: ContentType): ContentItem {
@@ -57,6 +62,7 @@ export function contentItems(
 	return [
 		...guides.map((guide) => item(guide, 'guide')),
 		...posts.map((post) => item(post, 'blog')),
+		...fieldNotes.map((note) => item(note, 'field-note')),
 		...bits.map((bit) => item(bit, 'bit')),
 	];
 }
@@ -116,10 +122,11 @@ export function searchContent(
 	{ query, type, topic, limit = 10 }: ContentQuery,
 ) {
 	const terms = keywords(query ?? '');
+	const topicName = topic && normalizeTag(topic);
 
 	return items
 		.filter((item) => !type || item.type === type)
-		.filter((item) => !topic || item.topics.some((t) => t.toLowerCase() === topic.toLowerCase()))
+		.filter((item) => !topicName || item.topics.some((t) => normalizeTag(t) === topicName))
 		.map((item) => ({ item, score: score(item, terms) }))
 		.filter(({ score }) => terms.length === 0 || score > 0)
 		.sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date))
@@ -151,12 +158,12 @@ function contentPath(url: string) {
 // outweigh one word repeated in the title, tags, description and examples.
 function score(item: ContentItem, terms: string[]) {
 	const title = item.title.toLowerCase();
-	const topics = item.topics.map((t) => t.toLowerCase());
+	const topics = item.topics.map(normalizeTag);
 	const description = item.description.toLowerCase();
 	let total = 0;
 	for (const term of terms) {
 		if (title.includes(term)) total += 5;
-		else if (topics.some((topic) => topic.includes(term))) total += 4;
+		else if (topics.some((topic) => topic.includes(normalizeTag(term)))) total += 4;
 		else if (description.includes(term)) total += 3;
 		else if (item.searchTerms?.includes(term) || item.searchTerms?.includes(`${term}s`)) total++;
 	}

@@ -1,14 +1,20 @@
+import { fieldNotesSection } from '#lib/field-notes.js';
 import { contentListItem } from '#lib/markdown-pages.js';
 import { guideSummaries } from '#lib/topics.js';
 import { publicUrl } from '#lib/variables.js';
 import { readBits } from '../bits/_bits';
 import { readPostSummaries } from '../blog/_posts';
+import { readFieldNotes } from '../field-notes/_field-notes';
 
 export const prerender = true;
 
 export async function GET() {
-	const [posts, bits] = await Promise.all([readPostSummaries(), readBits()]);
-	const content = generate(posts, bits);
+	const [posts, bits, fieldNotes] = await Promise.all([
+		readPostSummaries(),
+		readBits(),
+		readFieldNotes(),
+	]);
+	const content = generate(posts, bits, fieldNotes);
 
 	return new Response(content, {
 		headers: {
@@ -20,6 +26,7 @@ export async function GET() {
 function generate(
 	posts: Awaited<ReturnType<typeof readPostSummaries>>,
 	bits: Awaited<ReturnType<typeof readBits>>,
+	fieldNotes: Awaited<ReturnType<typeof readFieldNotes>>,
 ) {
 	const allGuides = guideSummaries
 		.map((guide) => contentListItem(guide, publicUrl(`/topics/${guide.slug}.md`)))
@@ -30,6 +37,14 @@ function generate(
 	const allBits = bits
 		.map(({ metadata }) => contentListItem(metadata, publicUrl(`/bits/${metadata.slug}.md`)))
 		.join('\n');
+	const allFieldNotes = fieldNotes
+		.map(({ metadata }) => contentListItem(metadata, publicUrl(`/field-notes/${metadata.slug}.md`)))
+		.join('\n');
+	// The section is left out until there is a field note to list
+	const fieldNotesLink = fieldNotes.length
+		? `\n- [${fieldNotesSection.title}](${publicUrl('/field-notes')}): How my team and I use Aspire with a .NET and Angular stack to solve everyday problems in production, and how coding agents change the way we build software`
+		: '';
+	const fieldNotesList = fieldNotes.length ? `\n## Field notes\n\n${allFieldNotes}\n` : '';
 
 	return `# Tim Deschryver
 
@@ -40,7 +55,7 @@ The articles contain practical explanations, runnable examples, and lessons lear
 ## Main sections
 
 - [Home](${publicUrl()}): Author profile, credentials, and areas of expertise
-- [Blog](${publicUrl('/blog')}): Long-form technical articles
+- [Blog](${publicUrl('/blog')}): Long-form technical articles${fieldNotesLink}
 - [Developer Bits](${publicUrl('/bits')}): Concise technical notes and examples
 
 ## Topic guides
@@ -50,7 +65,7 @@ ${allGuides}
 ## Blog posts
 
 ${allPosts}
-
+${fieldNotesList}
 ## Developer bits
 
 ${allBits}

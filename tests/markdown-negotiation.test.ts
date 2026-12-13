@@ -5,6 +5,11 @@ const pages = [
 	{ path: '/', markdown: '/index.md', heading: "# Hi, I'm Tim" },
 	{ path: '/blog', markdown: '/blog.md', heading: '# Notes from building software' },
 	{ path: '/bits', markdown: '/bits.md', heading: '# Developer Bits' },
+	{
+		path: '/field-notes',
+		markdown: '/field-notes.md',
+		heading: '# Field Notes from Production',
+	},
 ];
 
 for (const { path, markdown, heading } of pages) {
@@ -30,4 +35,8 @@ test('markdown overviews link to the canonical pages', async ({ request }) => {
 
 	const bits = await (await request.get('/bits.md')).text();
 	expect(bits).toContain('/bits/http-files)');
+
+	const fieldNotes = await (await request.get('/field-notes.md')).text();
+	expect(fieldNotes).toContain('/field-notes/every-postgres-row-has-a-version-xmin)');
+	expect(fieldNotes).toMatch(/\[Developer Bits\]\(https?:\/\/[^)]+\/bits\)/);
 });

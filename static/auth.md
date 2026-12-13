@@ -24,7 +24,7 @@ None. The site, the MCP server, and the A2A agent do not issue or accept API key
 
 ## Where to start
 
-- [llms.txt](https://timdeschryver.dev/llms.txt): Index of every blog post and developer bit, linking to their Markdown versions
-- Markdown versions: Append `.md` to any blog post or developer bit URL, for example `https://timdeschryver.dev/blog/<slug>.md`
+- [llms.txt](https://timdeschryver.dev/llms.txt): Index of every blog post, field note and developer bit, linking to their Markdown versions
+- Markdown versions: Append `.md` to any blog post, field note or developer bit URL, for example `https://timdeschryver.dev/blog/<slug>.md`
 - [XML sitemap](https://timdeschryver.dev/sitemap.xml): Complete index of canonical pages
 - [RSS feed](https://timdeschryver.dev/blog/rss.xml): Full-content feed of long-form articles

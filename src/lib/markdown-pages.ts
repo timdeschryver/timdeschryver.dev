@@ -1,10 +1,10 @@
 // Helpers to create the Markdown versions of the pages.
 // Cloudflare serves these instead of the HTML page when an agent requests a page with `Accept: text/markdown`.
 // This is done with URL Rewrite Rules (Rules > Transform Rules) that rewrite `/` to `/index.md`,
-// and `/blog`, `/bits`, `/blog/{slug}`, `/bits/{slug}`, `/topics/{slug}` to `{path}.md`, keep these in sync when adding Markdown pages.
+// and `/blog`, `/bits`, `/field-notes`, `/field-notes/{slug}`, `/blog/{slug}`, `/bits/{slug}`, `/topics/{slug}` to `{path}.md`, keep these in sync when adding Markdown pages.
 // A Response Header Transform Rule adds `Vary: Accept` to the same pages.
 // Two more add `Link: <{url without .md}>; rel="canonical"` to the Markdown versions:
-// one for `/blog.md`, `/bits.md`, `/blog/{slug}.md`, `/bits/{slug}.md` and `/topics/{slug}.md`, and one that points `/index.md` to `/`.
+// one for `/blog.md`, `/bits.md`, `/field-notes.md`, `/field-notes/{slug}.md`, `/blog/{slug}.md`, `/bits/{slug}.md` and `/topics/{slug}.md`, and one that points `/index.md` to `/`.
 
 import { topics } from './topics';
 import { publicUrl } from './variables';

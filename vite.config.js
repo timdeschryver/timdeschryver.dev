@@ -26,7 +26,7 @@ export default defineConfig(() => {
 			}),
 			svgLoader(),
 			VitePluginRestart({
-				restart: ['./blog/**', './bits/**', '!*.webp'],
+				restart: ['./blog/**', './bits/**', './field-notes/**', '!*.webp'],
 			}),
 		],
 		server: {

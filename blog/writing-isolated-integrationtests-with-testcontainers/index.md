@@ -3,7 +3,7 @@ title: Writing isolated (integration)tests with TestContainers
 slug: writing-isolated-integrationtests-with-testcontainers
 description: If you're having troubles with setting up or running your test environment, then this blog post is for you. We will explore what TestContainers is, what problem it solves, and why you should consider using it within your testing strategy.
 date: 2025-08-28
-tags: .NET, Testing, TestContainers, TUnit
+tags: .NET, ASP.NET, Testing, TestContainers, TUnit
 ---
 
 There are two main categories of tests: unit tests and integration tests. Unit tests are small, fast, and isolated. They test a single unit of code, usually a function or method, in isolation from the rest of the system. Integration tests, on the other hand, test how different parts of the system work together. They are usually larger and might be slower than unit tests. Because integration tests cover more ground, they require a more complex setup process, which is a hurdle that you have to overcome.
