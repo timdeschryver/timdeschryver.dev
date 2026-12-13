@@ -1,6 +1,7 @@
 ---
 title: Entity Framework Include Filters
 slug: entity-framework-include-filters
+description: In EF Core, Where inside Include filters the addresses you load. Where on the root query filters the people you return.
 date: 2024-02-06
 tags: dotnet, entity-framework
 ---

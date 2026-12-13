@@ -1,6 +1,7 @@
 ---
 title: Raw SQL Queries for Unmapped Types in Entity Framework 8
 slug: raw-sql-queries-for-unmapped-types-in-entity-framework-8
+description: Use Database.SqlQuery<T>() in EF Core 8 to map raw SQL results to a DTO without registering it as an entity.
 date: 2023-08-15
 tags: dotnet, entity-framework
 ---

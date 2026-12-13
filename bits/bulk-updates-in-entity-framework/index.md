@@ -1,6 +1,7 @@
 ---
 title: Bulk updates in Entity Framework
 slug: bulk-updates-in-entity-framework
+description: Use ExecuteUpdateAsync and ExecuteDeleteAsync in EF Core to change matching rows in one database command without loading the entities.
 date: 2023-10-24
 tags: dotnet, entity-framework
 ---

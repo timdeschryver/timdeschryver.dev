@@ -1,6 +1,7 @@
 ---
 title: Inferred Type Predicates
 slug: inferred-type-predicates
+description: TypeScript 5.5 can infer a type predicate when you filter nulls out of an array of objects. You can then access each object's properties without a cast.
 date: 2024-06-18
 tags: TypeScript
 ---

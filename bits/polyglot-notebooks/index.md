@@ -1,6 +1,7 @@
 ---
 title: Polyglot Notebooks
 slug: polyglot-notebooks
+description: Use a Polyglot Notebook in VS Code to reproduce an issue, run examples and share the experiment with your team through Git.
 date: 2023-10-03
 tags: devtools, developer-experience, vscode
 ---

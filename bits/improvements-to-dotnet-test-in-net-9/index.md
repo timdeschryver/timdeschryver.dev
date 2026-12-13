@@ -1,6 +1,7 @@
 ---
 title: Improvements to `dotnet test` in .NET9
 slug: improvements-to-dotnet-test-in-net-9
+description: See how .NET 9 changes dotnet test with the terminal logger and parallel test runs across target frameworks.
 date: 2024-04-09
 tags: dotnet
 ---

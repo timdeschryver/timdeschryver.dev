@@ -1,6 +1,7 @@
 ---
 title: The Evolution of C# Constructors
 slug: the-evolution-of-csharp-constructors
+description: Compare ways to initialize a C# class, from a constructor that assigns each property to a primary constructor in C# 12.
 date: 2023-09-05
 tags: dotnet
 ---

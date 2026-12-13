@@ -1,6 +1,7 @@
 ---
 title: Take control of query parameterization in EF 9
 slug: take-control-of-query-parameterization-in-ef-9
+description: Compare the SQL that EF Core 9 generates when EF.Parameter forces a query parameter and EF.Constant puts a value directly in the query.
 date: 2024-04-16
 tags: dotnet, entity-framework
 ---

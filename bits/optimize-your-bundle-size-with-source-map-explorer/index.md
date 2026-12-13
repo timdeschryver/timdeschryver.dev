@@ -1,6 +1,7 @@
 ---
 title: Optimize your bundle size with source-map-explorer
 slug: optimize-your-bundle-size-with-source-map-explorer
+description: Use source-map-explorer to find eagerly loaded modules and unnecessary dependencies in an Angular application’s initial bundle.
 date: 2023-12-19
 tags: Angular, performance
 ---

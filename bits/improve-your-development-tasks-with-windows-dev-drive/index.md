@@ -1,6 +1,7 @@
 ---
 title: Improve your development tasks with Windows Dev Drive
 slug: improve-your-development-tasks-with-windows-dev-drive
+description: Compare dotnet build, ng build and npm ci timings before and after moving my projects and package caches from NTFS to a Windows Dev Drive.
 date: 2023-12-26
 tags: productivity, developer-experience
 ---

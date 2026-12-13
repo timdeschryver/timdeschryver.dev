@@ -1,6 +1,7 @@
 ---
 title: 'The Methods to Update an Array: Cheat Sheet'
 slug: the-methods-to-update-an-array-cheat-sheet
+description: Use toSorted(), toReversed(), toSpliced() and with() in ES2023 to return a new array while keeping the original intact.
 date: 2024-03-05
 tags: typescript
 ---

@@ -1,6 +1,7 @@
 ---
 title: Enforce module boundaries with no-restricted-imports
 slug: enforce-module-boundaries-with-no-restricted-imports
+description: Use ESLint’s no-restricted-imports rule to prevent one feature from importing another feature’s internal modules.
 date: 2024-05-21
 tags: typescript, developer-experience, architecture
 ---

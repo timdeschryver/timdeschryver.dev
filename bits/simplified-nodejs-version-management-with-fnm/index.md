@@ -1,6 +1,7 @@
 ---
 title: Simplified Node.js Version Management with fnm
 slug: simplified-nodejs-version-management-with-fnm
+description: Use fnm and a .node-version file to switch Node.js versions when you move between projects.
 date: 2023-08-29
 tags: devtools, nodejs
 ---

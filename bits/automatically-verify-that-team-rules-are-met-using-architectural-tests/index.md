@@ -1,6 +1,7 @@
 ---
 title: Automatically verify that team rules are met using Architectural Tests
 slug: automatically-verify-that-team-rules-are-met-using-architectural-tests
+description: Use ArchUnitNET tests to check naming conventions and catch dependencies between .NET assemblies that violate your team’s rules.
 date: 2024-01-30
 tags: libraries, developer-experience, productivity
 ---

@@ -1,6 +1,7 @@
 ---
 title: Big List of Naughty Strings
 slug: big-list-of-naughty-strings
+description: Use the Big List of Naughty Strings to check how your application handles unusual Unicode, emoji and unexpected text input.
 date: 2023-08-08
 tags: libraries, security
 ---

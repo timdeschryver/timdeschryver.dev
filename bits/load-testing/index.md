@@ -1,6 +1,7 @@
 ---
 title: Load testing
 slug: load-testing
+description: Choose a load testing tool for your scenario, from checking one URL with Bombardier to simulating user journeys with Artillery, k6 or JMeter.
 date: 2024-04-02
 tags: tools, performance
 ---

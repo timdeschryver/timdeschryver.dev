@@ -1,6 +1,7 @@
 ---
 title: Use Zod to parse Unknown Data
 slug: use-zod-to-parse-unknown-data
+description: Validate an environment configuration at runtime with a Zod schema and infer its TypeScript type from that same schema.
 date: 2024-01-16
 tags: typescript, developer-experience, libraries
 ---

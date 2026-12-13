@@ -1,6 +1,7 @@
 ---
 title: Angular Control Flow
 slug: angular-control-flow
+description: Compare Angular’s @if, @for and @switch template blocks with the equivalent NgIf, NgFor and NgSwitch directives.
 date: 2023-09-26
 tags: Angular
 ---

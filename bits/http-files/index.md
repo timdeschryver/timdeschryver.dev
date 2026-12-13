@@ -1,6 +1,7 @@
 ---
 title: Http Files
 slug: http-files
+description: Keep API requests in a .http file alongside your code so teammates can run the same requests from their IDE.
 date: 2023-08-01
 tags: devtools, developer-experience
 ---

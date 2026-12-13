@@ -1,6 +1,7 @@
 ---
 title: An improved content projection experience with fallback content
 slug: an-improved-content-projection-experience-with-fallback-content
+description: In Angular 18, put default markup inside an ng-content slot to display it when the parent projects no matching content.
 date: 2024-04-23
 tags: Angular
 ---

@@ -1,6 +1,7 @@
 ---
 title: 'Using ngxtension to migrate towards "Modern" Angular'
 slug: using-ngxtension-to-migrate-towards-modern-angular
+description: Migrate Angular components to inject(), signal inputs and output() with ngxtension. Compare the code before and after each migration.
 date: 2024-05-07
 tags: angular
 ---

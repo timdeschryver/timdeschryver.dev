@@ -1,6 +1,7 @@
 ---
 title: 👋 Hello @ngrx/signals
 slug: hello-ngrx-signals
+description: Compare signalState and signalStore from @ngrx/signals by implementing the same Angular counter with each API.
 date: 2023-12-05
 tags: Angular, NgRx
 ---

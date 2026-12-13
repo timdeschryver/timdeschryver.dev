@@ -1,6 +1,7 @@
 ---
 title: Cypress to Playwright converters
 slug: cypress-to-playwright-converters
+description: Compare a Cypress to-do list test with its Playwright equivalent and try two tools that convert test code between the two libraries.
 date: 2023-09-19
 tags: Playwright
 ---

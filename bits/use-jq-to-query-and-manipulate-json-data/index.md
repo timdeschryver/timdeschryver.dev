@@ -1,6 +1,7 @@
 ---
 title: Use jq to query and manipulate JSON data
 slug: use-jq-to-query-and-manipulate-json-data
+description: Use jq on the command line to read an array element, list every person’s name or extract several fields from a JSON file.
 date: 2023-11-28
 tags: devtools, productivity
 ---

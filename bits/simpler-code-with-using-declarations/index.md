@@ -1,6 +1,7 @@
 ---
 title: Simpler code with Using Declarations
 slug: simpler-code-with-using-declarations
+description: Use a C# using declaration to dispose of a resource at the end of its scope. Multiple resources are disposed in reverse declaration order.
 date: 2023-12-12
 tags: dotnet
 ---

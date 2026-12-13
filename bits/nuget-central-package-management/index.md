@@ -1,6 +1,7 @@
 ---
 title: NuGet Central Package Management
 slug: nuget-central-package-management
+description: Define NuGet versions once in Directory.Packages.props and reference the same packages across multiple .NET projects.
 date: 2023-11-21
 tags: dotnet
 ---

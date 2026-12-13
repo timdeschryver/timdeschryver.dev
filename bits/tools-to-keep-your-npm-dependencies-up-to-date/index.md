@@ -1,6 +1,7 @@
 ---
 title: Tools to keep your NPM dependencies up-to-date
 slug: tools-to-keep-your-npm-dependencies-up-to-date
+description: Compare npm outdated, npm update and taze to see which dependencies are behind and choose which package versions to update.
 date: 2023-07-18
 tags: devtools, vscode
 ---

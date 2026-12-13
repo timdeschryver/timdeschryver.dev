@@ -1,6 +1,7 @@
 ---
 title: 'New in Entity Framework 8: Primitive collection properties'
 slug: new-in-entity-framework-8-primitive-collection-properties
+description: See how EF Core 8 stores an array of integers in a JSON column and uses SQL Server’s OPENJSON to query its values.
 date: 2024-01-09
 tags: dotnet, entity-framework
 ---

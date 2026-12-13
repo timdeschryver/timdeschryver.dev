@@ -1,6 +1,7 @@
 ---
 title: Simplify Grouping Arrays in JavaScript with Object.groupBy()
 slug: simplify-grouping-arrays-in-javascript-with-objectgroupby
+description: Group players by team or years of experience with Object.groupBy() and a JavaScript callback that chooses the group for each player.
 date: 2024-02-13
 tags: TypeScript
 ---

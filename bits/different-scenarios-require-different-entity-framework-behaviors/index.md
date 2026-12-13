@@ -1,6 +1,7 @@
 ---
 title: Different scenarios require different Entity Framework behaviors
 slug: different-scenarios-require-different-entity-framework-behaviors
+description: Compare change tracking, AsNoTracking() and a projection with Select() when reading customer data in Entity Framework Core.
 date: 2024-05-14
 tags:  dotnet, entity-framework
 ---

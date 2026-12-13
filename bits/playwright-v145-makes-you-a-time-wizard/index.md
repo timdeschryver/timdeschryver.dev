@@ -1,6 +1,7 @@
 ---
 title: Playwright v1.45 makes you a Time Wizard
 slug: playwright-v145-makes-you-a-time-wizard
+description: Use page.clock in Playwright 1.45 to pause time, fast-forward through a timer or fix the current date for a test.
 date: 2024-06-25
 tags: Playwright, testing
 ---

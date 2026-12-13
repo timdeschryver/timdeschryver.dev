@@ -1,6 +1,7 @@
 ---
 title: Simplified Dictionary Lookups
 slug: simplified-dictionary-lookups
+description: Use TryGetValue to look up a dictionary key once, or GetValueOrDefault to supply a fallback when the key is missing.
 date: 2024-04-30
 tags: dotnet
 ---

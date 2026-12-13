@@ -1,6 +1,7 @@
 ---
 title: 'New in C# 12: Collection expressions'
 slug: new-in-c-12-collection-expressions
+description: Create collections with square brackets in C# 12 and use the .. spread operator to include elements from another collection.
 date: 2023-10-10
 tags: dotnet
 ---

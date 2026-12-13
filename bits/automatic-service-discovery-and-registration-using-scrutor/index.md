@@ -1,6 +1,7 @@
 ---
 title: Automatic Service Discovery and Registration using Scrutor
 slug: automatic-service-discovery-and-registration-using-scrutor
+description: Use Scrutor to scan an assembly for matching classes and register them against their interfaces with a scoped lifetime in ASP.NET Core.
 date: 2024-06-11
 tags: dotNET, developer-experience
 ---

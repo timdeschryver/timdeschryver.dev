@@ -28,6 +28,7 @@ function createBit(title) {
 		`---
 title: ${title}
 slug: ${slug}
+description: ''
 date: ${new Date().toISOString().split('T')[0]}
 tags: 
 ---

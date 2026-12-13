@@ -1,6 +1,7 @@
 ---
 title: Git Log Heatmap
 slug: git-log-heatmap
+description: Use git log to rank files by how often they changed in the last six months and find candidates for a closer look.
 date: 2023-08-22
 tags: git
 ---

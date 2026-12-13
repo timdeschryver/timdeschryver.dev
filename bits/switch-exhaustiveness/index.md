@@ -1,6 +1,7 @@
 ---
 title: Switch Exhaustiveness
 slug: switch-exhaustiveness
+description: Catch missing switch cases when a new option is added by using C# compiler diagnostics or TypeScript’s never type.
 date: 2023-09-12
 tags: dotnet, typescript
 ---

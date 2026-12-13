@@ -1,6 +1,7 @@
 ---
 title: Angular DevTools
 slug: angular-devtools
+description: Inspect the component tree, edit component state and use the Angular DevTools profiler to see which components run change detection.
 date: 2024-02-27
 tags: angular, devtools
 ---

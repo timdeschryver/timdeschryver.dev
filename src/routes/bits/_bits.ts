@@ -55,7 +55,7 @@ export async function readBits(): Promise<
 				metadata: {
 					title: metadata.title,
 					slug: metadata.slug,
-					description: createDescription(html, metadata.title),
+					description: metadata.description.trim() || createDescription(html, metadata.title),
 					date: ISODate(metadata.date),
 					tags: tags.map((t) => t.toLowerCase()),
 				},

@@ -1,6 +1,7 @@
 ---
 title: Creating a good-looking Windows Terminal
 slug: creating-a-good-looking-windows-terminal
+description: Customize Windows Terminal with a PowerShell prompt, Oh My Posh themes, Nerd Fonts, file icons and command suggestions.
 date: 2024-03-19
 tags: windows, developer-experience
 ---

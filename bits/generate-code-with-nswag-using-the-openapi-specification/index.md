@@ -1,6 +1,7 @@
 ---
 title: Generate code with NSwag using the OpenAPI Specification
 slug: generate-code-with-nswag-using-the-openapi-specification
+description: Generate C# and TypeScript clients from an OpenAPI document with NSwagStudio, then reuse the configuration on the command line or in MSBuild.
 date: 2024-01-23
 tags: devtools, libraries
 ---

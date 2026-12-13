@@ -1,6 +1,7 @@
 ---
 title: Snapshot testing in C# with Verify
 slug: snapshot-testing-in-c-with-verify
+description: Use Verify to compare a C# object with an approved snapshot and review the diff when its shape or values change.
 date: 2024-02-20
 tags: dotnet, libraries
 ---

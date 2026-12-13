@@ -1,6 +1,7 @@
 ---
 title: How to quickly open a GitHub repository within an IDE
 slug: how-to-quickly-open-a-github-repository-within-an-ide
+description: Press the period key on GitHub to open a repository in github.dev, or try StackBlitz, CodeSandbox or Codespaces to run the code.
 date: 2023-10-17
 tags: devtools
 ---

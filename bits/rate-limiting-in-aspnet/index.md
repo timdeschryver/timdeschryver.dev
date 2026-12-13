@@ -1,6 +1,7 @@
 ---
 title: Rate limiting in ASP.NET
 slug: rate-limiting-in-aspnet
+description: Compare ASP.NET Core’s fixed window, sliding window, token bucket and concurrency limiters and apply a rate limiting policy to an endpoint.
 date: 2024-03-12
 tags: dotnet
 ---

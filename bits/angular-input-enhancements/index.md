@@ -1,6 +1,7 @@
 ---
 title: Angular Input enhancements
 slug: angular-input-enhancements
+description: Make an Angular input required, transform strings into numbers or booleans and bind route data with withComponentInputBinding().
 date: 2023-07-25
 tags: angular
 ---

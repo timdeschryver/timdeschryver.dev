@@ -1,6 +1,7 @@
 ---
 title: Pretty TypeScript types
 slug: pretty-typescript-types
+description: Use a Prettify mapped type to expand TypeScript intersections into a single list of properties in your editor’s tooltip.
 date: 2023-11-14
 tags: typescript
 ---

@@ -1,6 +1,7 @@
 ---
 title: Interacting with GitHub through the GitHub CLI
 slug: interacting-with-github-through-the-github-cli
+description: Check out a pull request, create one or open the current repository in your browser with the GitHub CLI.
 date: 2024-06-04
 tags: developer-experience, productivity, devtools
 ---

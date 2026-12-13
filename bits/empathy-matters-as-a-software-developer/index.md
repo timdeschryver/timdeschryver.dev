@@ -1,6 +1,7 @@
 ---
 title: Empathy Matters (as a Software Developer)
 slug: empathy-matters-as-a-software-developer
+description: Four ways to practice empathy on a software team, from listening without judgment to acknowledging how a teammate feels.
 date: 2024-05-28
 tags: empathy, non-technical
 ---

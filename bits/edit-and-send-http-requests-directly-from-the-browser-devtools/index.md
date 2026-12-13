@@ -1,6 +1,7 @@
 ---
 title: Edit and send HTTP requests directly from the Browser DevTools
 slug: edit-and-send-http-requests-directly-from-the-browser-devtools
+description: Use Edit and Resend in Edge or Firefox DevTools to change the URL, headers or body of an HTTP request and send it again.
 date: 2023-11-07
 tags: devtools, productivity
 ---

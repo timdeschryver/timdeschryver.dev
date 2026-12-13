@@ -1,6 +1,7 @@
 ---
 title: SQL Temporal Tables
 slug: sql-temporal-tables
+description: Enable SYSTEM_VERSIONING on a SQL Server temporal table to keep a history of row changes and query earlier versions.
 date: 2024-03-26
 tags: sql, entity-framework
 ---

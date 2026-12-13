@@ -1,6 +1,7 @@
 ---
 title: 'How are the TypeScript Partial and Required types implemented?'
 slug: how-are-the-typescript-partial-and-required-types-implemented
+description: Build TypeScript’s Partial and Required utility types by adding or removing the optional modifier in a mapped type.
 date: 2023-10-31
 tags: TypeScript
 ---
