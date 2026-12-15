@@ -3,19 +3,21 @@ title: Preventing lost updates with PostgreSQL xmin and EF Core
 slug: every-postgres-row-has-a-version-xmin
 description: We use the PostgreSQL system column xmin as an EF Core concurrency token. If someone else saves first, our API returns 409 Conflict and Angular reloads the record.
 date: 2026-11-26
-modified: 2026-12-13
+modified: 2026-12-15
 tags: .NET, Entity Framework, PostgreSQL, Angular, Architecture
 ---
 
 # Preventing lost updates with PostgreSQL xmin and EF Core
 
+![Ana's save changes xmin from 1842 to 1907. Ben still submits 1842. Our API returns 409 Conflict and his form reloads the record.](./images/two-saves-one-record.png)
+
 Two people open the same record. Both press Save. Whose change survives?
 
-In our app, the first save wins. Say Ana and Ben both open customer 42 at version 1842. Ana fixes a typo in the company name and saves. Ben adds a suffix to the name in his copy of the form. If we accept his edit as is, the typo is back.
+In our app, the first save wins. The second gets a `409 Conflict` instead of silently overwriting someone else's work.
 
-How does the API know that Ben started from an older copy? We send the version along with the customer and have the Angular form send **that same version** back when it saves.
-
-![Ana's save changes xmin from 1842 to 1907. Ben still submits 1842. Our API returns 409 Conflict and his form reloads the record.](./images/two-saves-one-record.png)
+- Send PostgreSQL's built-in `xmin` with the record as a concurrency token.
+- Have the form send that same token back when it saves.
+- Save only if the token still matches.
 
 ## How do we map xmin in EF Core?
 
@@ -29,11 +31,7 @@ builder.Property(c => c.Version).HasColumnName("xmin").IsRowVersion();
 
 ## Why check the version twice?
 
-When we load the customer to process Ben's request, we compare the version he sent with the one we just read. If Ana has already saved, we can reject the request straight away.
-
-But what if Ana saves **after** that comparison and **before** we write Ben's changes?
-
-When we call `SaveChangesAsync`, EF Core includes the original version of the tracked customer in the `WHERE` clause. The simplified SQL looks like this.
+We check the version before writing to reject stale forms early. Entity Framework Core checks it again in the `UPDATE` statement when we call `SaveChangesAsync`.
 
 ```sql
 UPDATE customer SET name = @name
@@ -41,20 +39,18 @@ WHERE id = @id AND xmin = @version
 RETURNING xmin;
 ```
 
-Ben's update still asks for 1842. Ana's transaction has committed and the row now has 1907, so the update affects zero rows. [EF Core throws a `DbUpdateConcurrencyException`](https://learn.microsoft.com/en-us/ef/core/saving/concurrency).
-
-Our exception handler turns both the early rejection and the failed update into the same HTTP `409 Conflict`. Angular tells Ben that someone else changed the record and reloads it. He has to reapply his edit.
+If another save slips in between the two checks, the `UPDATE` affects zero rows and [EF Core throws a `DbUpdateConcurrencyException`](https://learn.microsoft.com/en-us/ef/core/saving/concurrency). A shared exception handler turns both cases into the same `409` response. Angular tells the user that someone else changed the record and reloads it.
 
 If you use [`ExecuteUpdate`](../../blog/new-in-entity-framework-7-bulk-operations-with-executedelete-and-executeupdate/index.md), you bypass the change tracker. [Include the version in the predicate and check the affected row count yourself](https://learn.microsoft.com/en-us/ef/core/saving/execute-insert-update-delete#concurrency-control-and-rows-affected).
 
-## What if Ana only edits an address?
+## What happens when we edit an address?
 
-That was the catch for us. An address lives in a separate table. Updating it leaves the customer's `xmin` untouched.
+The catch is that `xmin` only changes when its own row is updated. Editing an address doesn't change the parent row's `xmin`.
 
-We make the change through the aggregate root. Saving the address also updates the customer's `updated_at` in the same transaction. If the customer's version check fails, the address change rolls back too.
+We make the change through the aggregate root, so saving the address and updating the customer's `updated_at` happen in the same transaction. If the root's version no longer matches, the whole save rolls back.
 
-That gives the form one version for the whole record. It also means Ben can get a conflict even when he and Ana edited different fields.
+That gives us one version for the whole record, without adding a version column or holding a lock while someone edits.
 
-We could push a notification to Ben as soon as Ana saves. We'd still need the version check because he could press Save before the notification arrives. For us, simultaneous edits are rare enough that the occasional reload is worth it. Nobody has to wait for a colleague to close a form.
+How does your app handle two people saving the same record?
 
 [Join the discussion on LinkedIn](https://lnkd.in/p/e65Q8mq4)

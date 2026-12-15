@@ -3,18 +3,21 @@ title: Validating Angular httpResource responses with Zod
 slug: validating-angular-httpresource-responses-with-zod
 description: We validate JSON once in the parse option of Angular's httpResource. When the API changes, the resource reports the failing field path without logging the response body.
 date: 2026-12-10
+modified: 2026-12-15
 tags: Angular, TypeScript, Zod
 ---
 
 # Validating Angular httpResource responses with Zod
 
-A TypeScript cast is a promise. Your API doesn't have to keep it.
-
-Say the API renames `name` to `displayName`. The Angular app still compiles. The first sign that something changed might be an empty cell in a table, three components away from the HTTP request.
-
 ![A TypeScript cast lets a missing field reach the template. With Zod, httpResource reports the error as soon as it parses the response.](./images/a-schema-is-a-check.png)
 
-In our app, every [`httpResource`](https://angular.dev/guide/http/http-resource) uses the same little helper, `parseWith(schema)`. Here's what that looks like for a list of customers.
+A TypeScript cast is a promise. Your API doesn't have to keep it.
+
+- Treat every JSON response as `unknown` until it's checked.
+- Check it once, at the boundary, against a schema you also use to infer the TypeScript type.
+- When the shape is wrong, fail there so you catch it before the response reaches your components.
+
+In our Angular app, every [`httpResource`](https://angular.dev/guide/http/http-resource) parses its response with one small helper, `parseWith(schema)`. It runs a Zod schema and throws on a mismatch. There's no separate interface to keep in sync.
 
 ```ts
 import { httpResource } from '@angular/common/http';
@@ -31,11 +34,9 @@ export class Customers {
 }
 ```
 
-The response comes in as `unknown`. Angular infers the type of the resource from what `parse` returns. There's no separate `Customer` interface to keep in sync with the schema.
-
 ## What do we log when validation fails?
 
-The useful part of a Zod issue is the path to the field. Here's a simplified version of the helper.
+When the API changes but the frontend still expects the old response shape, the schema catches the mismatch. If a required field is missing, renamed, or has the wrong type, the resource goes into its error state. We log the field paths and keep the response body out of the logs.
 
 ```ts
 function parseWith<T>(schema: z.ZodMiniType<T>) {
@@ -49,16 +50,16 @@ function parseWith<T>(schema: z.ZodMiniType<T>) {
 }
 ```
 
-If the third customer is missing a name, the resource goes into its error state. Our logs show `2.name`. The response body stays out of the logs.
-
-That's enough for me, or a coding agent, to trace the mismatch back to the contract and rerun the same check after the fix.
+If the third customer is missing a name, our logs show `2.name`. That's what shortens the feedback loop for me and for AI coding agents. We can trace the mismatch, make a fix, and rerun the same check without needing the full response body.
 
 ## What does it cost?
 
-With [Zod Mini](https://zod.dev/packages/mini), the helper and our first schemas added about 15 kB to our build. The bigger trade-off is that **one invalid customer makes the whole list unavailable**.
+With [Zod Mini](https://zod.dev/packages/mini), the helper and our first schemas added about 15 kB to our build. The trade-off is that **one bad value makes the whole response unusable**.
 
-We could throw during development and only log the issue in production. That would let data through to our components even after it failed validation. For this app, we chose to show the error.
+You could also throw in development so you catch mismatches early, but only log them in production. That avoids rejecting a response outright, but the app can still receive data that didn't pass validation.
 
 I wrote more about [why we validate HTTP response bodies with Zod](../../blog/why-we-should-verify-http-response-bodies-and-why-we-should-use-zod-for-this/index.md) and [how to test an Angular component that uses `httpResource`](../../blog/writing-resilient-angular-component-tests-that-use-httpresource-with-httptestingcontroller/index.md).
+
+Do you validate API responses at runtime, or do you trust the types?
 
 [Join the discussion on LinkedIn](https://lnkd.in/p/em53ztHy)

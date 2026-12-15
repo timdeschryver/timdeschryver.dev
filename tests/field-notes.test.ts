@@ -62,7 +62,13 @@ test('each LinkedIn note shows its infographic on mobile and links to the discus
 			page.getByRole('link', { name: 'Join the discussion on LinkedIn' }),
 		).toHaveAttribute('href', discussion);
 		await expect(page.locator('main .ai-note')).toHaveCount(0);
-		const image = page.locator('main figure img');
+		const image = page.locator('main article header h1 + figure img');
+		await expect(page.locator('main figure img')).toHaveCount(1);
+		await expect(page.getByRole('link', { name: 'View full-size infographic' })).toHaveAttribute(
+			'href',
+			`${link}/images/${graphic}.webp`,
+		);
+		await expect(image).toHaveAttribute('fetchpriority', 'high');
 		await expect(image).toHaveAttribute('src', `${link}/images/${graphic}.webp`);
 		await expect(image).toHaveJSProperty('naturalWidth', 2160);
 		await expect(image).toHaveJSProperty('naturalHeight', 2700);
@@ -79,7 +85,13 @@ test('a field note carries its pattern as text with the code', async ({ page }) 
 
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
 	await expect(page.getByRole('note', { name: 'Written with AI' })).toHaveCount(0);
-	await expect(page.locator('main .summary')).toContainText('system column xmin');
+	await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+		'content',
+		/system column xmin/,
+	);
+	await expect(page.locator('main article > p').first()).toHaveText(
+		'Two people open the same record. Both press Save. Whose change survives?',
+	);
 	await expect(page.locator('main pre').first()).toContainText('IsRowVersion()');
 	await expect(page.locator('main pre').nth(1)).toContainText('AND xmin = @version');
 	await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
@@ -136,6 +148,7 @@ test('the LinkedIn notes are discoverable and readable through both agent indexe
 		expect(markdown).toContain(discussion);
 		const imagePath = `/field-notes/${note.slug}/images/${graphic}.webp`;
 		expect(markdown).toContain(`](${summary.url}/images/${graphic}.webp)`);
+		expect(markdown).toMatch(/^# .+\n\n!\[/m);
 		const response = await request.get(imagePath);
 		expect(response.ok()).toBeTruthy();
 		expect(response.headers()['content-type']).toContain('image/webp');

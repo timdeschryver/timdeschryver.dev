@@ -8,19 +8,26 @@ tags: ASP.NET, .NET, Rate Limiting, API Security, YARP
 
 # Per-user rate limiting in ASP.NET Core with a token bucket
 
-If a colleague runs a script against our API, should I start getting `429 Too Many Requests` when I open the dashboard?
+![Two bursts of 12 calls both pass. With whole-second refills, a script sending 60 calls a second empties its bucket after 2.5 seconds.](./images/allow-the-burst.png)
 
-That's what can happen if we rate limit by IP address. At the office, our requests can arrive at the gateway with the same public IP.
+A page load fires a burst of API calls. A runaway script fires them forever.
 
-## Who shares a token bucket?
+One rate limit has to tell the two apart.
 
-In ASP.NET Core, the **partition key** decides which requests share a rate limit. We use the signed-in account's ID. My two browser tabs share a bucket. So does my phone if I sign in with the same account. My colleague gets a separate bucket.
+In our app, we use ASP.NET Core's built-in token bucket limiter at the [gateway](../../blog/integrating-yarp-within-dotnet-aspire/index.md).
 
-Before sign-in, we fall back to the client IP address. We [configure forwarded headers for trusted proxies](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer#configure-forwarded-headers-middleware) before reading `RemoteIpAddress`.
+- Before sign-in, we limit by IP address.
+- After sign-in, we limit by account.
 
-## How do we configure the limiter in ASP.NET Core?
+Two browser tabs share a budget, while two colleagues behind the same office IP each get their own.
 
-We register a named policy for the `/api` route on our [YARP gateway](../../blog/integrating-yarp-within-dotnet-aspire/index.md). Here's a simplified version. In our single-tenant app we set `MapInboundClaims` to `false`, so we can read the original `oid` and `sub` claims.
+It's also a security control. Even a stolen session is bound by the account's limit, helping mitigate [OWASP API4:2023 Unrestricted Resource Consumption](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/).
+
+## How do we configure the token bucket in ASP.NET Core?
+
+The **partition key** decides who shares a bucket. We run `UseAuthentication()` before `UseRateLimiter()` so we can use the signed-in account's ID. In our single-tenant app, `MapInboundClaims` is `false`, so we can read the original `oid` and `sub` claims.
+
+Here's a simplified version of the policy we apply to the [YARP route](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/rate-limiting) for `/api`.
 
 ```csharp
 using System.Threading.RateLimiting;
@@ -50,30 +57,18 @@ builder.Services.AddRateLimiter(options =>
 });
 ```
 
-The order matters. We run `UseAuthentication()` before `UseRateLimiter()` so the account ID is available when the policy picks a bucket. On the [YARP route](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/rate-limiting), we set `RateLimiterPolicy` to `"api"`.
+On the route, we set `RateLimiterPolicy` to `"api"`. Behind a proxy, we [configure forwarded headers for trusted proxies](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer#configure-forwarded-headers-middleware) before reading `RemoteIpAddress`.
 
-## How many requests get through?
+With `QueueLimit = 0`, an empty bucket means an immediate `429 Too Many Requests`. Our rejection handler includes `Retry-After` when the limiter supplies a delay.
 
-Say the dashboard makes 12 calls in parallel. Each costs one token, so a full bucket drops from 100 tokens to 88. When the bucket is empty, `QueueLimit = 0` means we reject the request immediately with a `429`. Our rejection handler also sends `Retry-After` when the limiter supplies a delay.
+## Why did 248 requests get through in the test?
 
-My colleague's script makes 60 calls a second. To illustrate the refill rate, the chart adds 25 tokens at each whole second. Before the six-second mark there are five refills, so **100 + 5 × 25 = 225** of the 360 calls get through. The remaining 135 get a `429`.
+The graphic shows a simplified refill every whole second. A page load spends 12 of the 100 tokens. The next refill brings the bucket back to 100. At 60 calls a second, the script spends the initial 100 tokens plus five refills before the six-second mark. That's **225 of 360 requests**.
 
-![Two bursts of 12 calls both pass. With whole-second refills, a script sending 60 calls a second empties its bucket after 2.5 seconds.](./images/allow-the-burst.png)
+In two local runs with ASP.NET Core 11, **248 of 360 requests** got through. The first `429` came after about 2.8 seconds. [`GetTokenBucketLimiter` uses a shared timer](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit#token-bucket-limiter) and [.NET calculates the refill from the elapsed time](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Threading.RateLimiting/src/System/Threading/RateLimiting/TokenBucketRateLimiter.cs#L276-L288). Tokens become available between whole seconds, so the exact count depends on timing.
 
-## Why did ASP.NET Core let 248 requests through instead?
+Each gateway instance keeps its own buckets in memory. And a rate limit only controls how often work starts. To cap the number of requests in flight, use a [concurrency limiter](../../bits/rate-limiting-in-aspnet/index.md).
 
-In two local runs of the policy above, **248 of 360 requests got through**. Both runs sent 60 evenly spaced requests per second through the ASP.NET Core 11 middleware in memory. The first `429` came after about 2.8 seconds.
-
-[`GetTokenBucketLimiter` uses a shared timer](https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit#token-bucket-limiter). On each tick, [.NET calculates the refill from the elapsed time](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Threading.RateLimiting/src/System/Threading/RateLimiting/TokenBucketRateLimiter.cs#L276-L288). Tokens become available between whole seconds. The exact count depends on when requests and timer ticks arrive.
-
-For a quick estimate, subtract the refill rate from the request rate. At 60 calls a second, the bucket loses about 35 tokens a second. That gives us **100 ÷ 35 ≈ 2.86 seconds** before it runs dry.
-
-## What does the limit protect?
-
-Someone using a stolen session still spends the account's tokens. OWASP recommends rate limiting as one way to reduce the risk of [unrestricted resource consumption (API4:2023)](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/).
-
-But what if each call takes ten seconds? All 248 requests could still be running. That's when I'd look at a [concurrency limiter](../../bits/rate-limiting-in-aspnet/index.md).
-
-Each gateway instance keeps its own buckets in memory. If we scale out to two instances, the same account can get two budgets.
+How do you rate limit your APIs, token bucket, sliding window, or nothing until it hurts?
 
 [Join the discussion on LinkedIn](https://www.linkedin.com/posts/tim-deschryver_dotnet-aspnetcore-ratelimiting-activity-7538642451973013506-x3VQ)

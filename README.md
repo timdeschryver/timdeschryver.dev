@@ -26,6 +26,8 @@ For substantive corrections to a blog post, keep `date` as the publication date 
 
 Add `field-notes/{slug}/index.md` with a title, matching slug, description, publication date and comma-separated tags. Use an existing [Field Note](field-notes/every-postgres-row-has-a-version-xmin/index.md) as a template. Keep the original `date` and add `modified` when revising a note. Link to related posts or bits in the text to connect them in both directions. If the note started on LinkedIn, link back to its discussion.
 
+Put the infographic immediately after the Markdown title. The site shows it there once, with the caption from the image description. For notes based on LinkedIn posts, keep the original opening and main points. Add code, implementation details and sources below them.
+
 The overview, blog search, guides, sitemap, `llms.txt` and `content.json` pick up the file automatically. MCP and WebMCP accept `type: "field-note"`. WebMCP can also open the overview with `page: "field-notes"`.
 
 The static site serves `/field-notes.md` and `/field-notes/{slug}.md`. Include both routes in the [Cloudflare rewrite and header rules](src/lib/markdown-pages.ts) for Markdown negotiation.

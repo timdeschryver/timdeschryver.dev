@@ -15,10 +15,18 @@ export const load: PageServerLoad = async ({ params }) => {
 		error(404, `Field note ${params.slug} not found`);
 	}
 
+	// An infographic directly after the Markdown title belongs in the article header.
+	const body = fieldNote.html.replace(/<h1.*?>.*?<\/h1>/s, '').trimStart();
+	const infographic = body.match(/^<figure>\s*<img\b.*?<\/figure>/s)?.[0] ?? '';
+
 	return {
 		related: relatedLinks(linkedFieldNote(fieldNote), await readLinkedContent()),
 		fieldNote: {
-			html: fieldNote.html.replace(/<h1.*?>.*?<\/h1>/s, ''),
+			infographic: infographic.replace(
+				/<img src="(\/field-notes\/[^"]+)"[^>]*>/,
+				'<a href="$1" data-sveltekit-reload aria-label="View full-size infographic">$&</a>',
+			),
+			html: body.slice(infographic.length),
 			metadata: {
 				...fieldNote.metadata,
 				author: 'Tim Deschryver',
