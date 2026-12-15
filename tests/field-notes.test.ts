@@ -5,11 +5,17 @@ const slug = 'every-postgres-row-has-a-version-xmin';
 const title = 'Preventing lost updates with PostgreSQL xmin and EF Core';
 
 const linkedInNotes = [
-	['httpResource', '2026-12-10', 'em53ztHy', 'a-schema-is-a-check'],
-	['risk labels', '2026-12-08', 'eii6YMU4', 'rate-the-risk'],
-	['FakeTimeProvider', '2026-12-03', 'eMnTtqrN', 'move-the-clock'],
-	['Submit', '2026-12-01', 'et2Eq9cg', 'keep-submit-enabled'],
-	['xmin', '2026-11-26', 'e65Q8mq4', 'two-saves-one-record'],
+	[
+		'token bucket',
+		'2026-12-15',
+		'https://www.linkedin.com/posts/tim-deschryver_dotnet-aspnetcore-ratelimiting-activity-7538642451973013506-x3VQ',
+		'allow-the-burst',
+	],
+	['httpResource', '2026-12-10', 'https://lnkd.in/p/em53ztHy', 'a-schema-is-a-check'],
+	['risk labels', '2026-12-08', 'https://lnkd.in/p/eii6YMU4', 'rate-the-risk'],
+	['FakeTimeProvider', '2026-12-03', 'https://lnkd.in/p/eMnTtqrN', 'move-the-clock'],
+	['Submit', '2026-12-01', 'https://lnkd.in/p/et2Eq9cg', 'keep-submit-enabled'],
+	['xmin', '2026-11-26', 'https://lnkd.in/p/e65Q8mq4', 'two-saves-one-record'],
 ];
 
 test('the field notes index lists the notes and links to the bits archive', async ({ page }) => {
@@ -54,7 +60,7 @@ test('each LinkedIn note shows its infographic on mobile and links to the discus
 		await page.evaluate(() => document.fonts.ready);
 		await expect(
 			page.getByRole('link', { name: 'Join the discussion on LinkedIn' }),
-		).toHaveAttribute('href', `https://lnkd.in/p/${discussion}`);
+		).toHaveAttribute('href', discussion);
 		await expect(page.locator('main .ai-note')).toHaveCount(0);
 		const image = page.locator('main figure img');
 		await expect(image).toHaveAttribute('src', `${link}/images/${graphic}.webp`);
@@ -127,7 +133,7 @@ test('the LinkedIn notes are discoverable and readable through both agent indexe
 		expect(path).toBe(`/field-notes/${note.slug}.md`);
 		const markdown = await (await request.get(path)).text();
 		expect(markdown).toContain(`canonical: ${summary.url}`);
-		expect(markdown).toContain(`https://lnkd.in/p/${discussion}`);
+		expect(markdown).toContain(discussion);
 		const imagePath = `/field-notes/${note.slug}/images/${graphic}.webp`;
 		expect(markdown).toContain(`](${summary.url}/images/${graphic}.webp)`);
 		const response = await request.get(imagePath);
