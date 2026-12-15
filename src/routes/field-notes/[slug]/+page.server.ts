@@ -1,4 +1,5 @@
 import { relatedLinks } from '#lib/related-links.js';
+import { hasTopic, topics } from '#lib/topics.js';
 import { publicUrl } from '#lib/variables.js';
 import { error } from '@sveltejs/kit';
 import { readLinkedContent } from '../../_related';
@@ -21,6 +22,9 @@ export const load: PageServerLoad = async ({ params }) => {
 
 	return {
 		related: relatedLinks(linkedFieldNote(fieldNote), await readLinkedContent()),
+		guides: topics
+			.filter((topic) => hasTopic(fieldNote.metadata.tags, topic))
+			.map(({ slug, name }) => ({ slug, name })),
 		fieldNote: {
 			infographic: infographic.replace(
 				/<img src="(\/field-notes\/[^"]+)"[^>]*>/,

@@ -1,8 +1,14 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { contentHref } from '#lib/content-href.js';
 	import type { RelatedLink } from '#lib/related-links.js';
 
-	let { links }: { links: RelatedLink[] } = $props();
+	type Props = {
+		links: RelatedLink[];
+		guides?: { slug: string; name: string }[];
+	};
+
+	let { links, guides = [] }: Props = $props();
 
 	// An article is what a reader expects in this list, the other types are named
 	const labels: Partial<Record<RelatedLink['type'], string>> = {
@@ -11,8 +17,8 @@
 	};
 </script>
 
-{#if links.length}
-	<h2>Related articles</h2>
+{#if links.length || guides.length}
+	<h2>{guides.length ? 'Further reading' : 'Related articles'}</h2>
 	<ul class="mt-0" data-sveltekit-reload>
 		{#each links as link (`${link.type}/${link.slug}`)}
 			<li>
@@ -20,6 +26,13 @@
 				{#if labels[link.type]}
 					<span class="content-type">{labels[link.type]}</span>
 				{/if}
+			</li>
+		{/each}
+		{#each guides as guide (guide.slug)}
+			<li>
+				<a href={resolve('/topics/[slug]', { slug: guide.slug })} class="mark">
+					{guide.name} guide
+				</a>
 			</li>
 		{/each}
 	</ul>

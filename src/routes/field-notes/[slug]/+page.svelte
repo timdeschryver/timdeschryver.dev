@@ -2,7 +2,6 @@
 	import '../../code.css';
 	import Support from '#lib/Support.svelte';
 	import Head from '#lib/Head.svelte';
-	import NoteTags from '#lib/NoteTags.svelte';
 	import Share from '#lib/Share.svelte';
 	import codeBlockLifeCycle from '#lib/code-block-lifecycle.svelte.js';
 	import copyLifeCycle from '#lib/copy-lifecycle.svelte.js';
@@ -10,13 +9,12 @@
 	import Actions from '#lib/Actions.svelte';
 	import RelatedLinks from '#lib/RelatedLinks.svelte';
 	import { fieldNotesSection } from '#lib/field-notes.js';
-	import { humanDate } from '#lib/formatters.js';
 	import { publicUrl } from '#lib/variables.js';
 	import { resolve } from '$app/paths';
 
 	let { data } = $props();
 
-	const { fieldNote, related } = $derived(data);
+	const { fieldNote, related, guides } = $derived(data);
 
 	codeBlockLifeCycle();
 	copyLifeCycle();
@@ -48,21 +46,11 @@
 		{:else}
 			<p class="summary">{fieldNote.metadata.description}</p>
 		{/if}
-		<div class="byline">
-			<span>By <a href={resolve('/')} class="mark">Tim Deschryver</a></span>
-			<time datetime={fieldNote.metadata.date}>Published {humanDate(fieldNote.metadata.date)}</time>
-			{#if fieldNote.metadata.modified}
-				<time datetime={fieldNote.metadata.modified}>
-					Updated {humanDate(fieldNote.metadata.modified)}
-				</time>
-			{/if}
-			<NoteTags tags={fieldNote.metadata.tags} />
-		</div>
 	</header>
 
 	{@html fieldNote.html}
 
-	<RelatedLinks links={related} />
+	<RelatedLinks links={related} {guides} />
 
 	<Actions editUrl={fieldNote.metadata.edit} contentType="field note" />
 </article>
@@ -108,18 +96,6 @@
 		max-width: 62ch;
 		color: var(--text-color-light);
 		font-size: clamp(1.08rem, 2vw, 1.25rem);
-	}
-
-	.byline {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 1.25rem;
-		color: var(--text-color-light);
-		font-size: 0.85rem;
-	}
-
-	.byline > * {
-		margin-top: 0;
 	}
 
 	h1 {

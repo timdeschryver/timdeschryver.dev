@@ -62,7 +62,11 @@ test('each LinkedIn note shows its infographic on mobile and links to the discus
 			page.getByRole('link', { name: 'Join the discussion on LinkedIn' }),
 		).toHaveAttribute('href', discussion);
 		await expect(page.locator('main .ai-note')).toHaveCount(0);
-		const image = page.locator('main article header h1 + figure img');
+		await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute(
+			'content',
+			date,
+		);
+		const image = page.locator('main article header h1 + figure:last-child img');
 		await expect(page.locator('main figure img')).toHaveCount(1);
 		await expect(page.getByRole('link', { name: 'View full-size infographic' })).toHaveAttribute(
 			'href',

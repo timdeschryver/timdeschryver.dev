@@ -85,7 +85,7 @@ test('the Entity Framework guide connects the xmin field note and the older bits
 	await expect(shortReads.locator('a[href^="/bits/"]')).toHaveCount(7);
 	await expect(shortReads.getByText('Field Note', { exact: true })).toBeVisible();
 	await shortReads.getByRole('link', { name: /PostgreSQL xmin/ }).click();
-	await page.getByRole('link', { name: '#Entity Framework' }).click();
+	await page.getByRole('link', { name: 'Entity Framework guide' }).click();
 	await expect(page).toHaveURL('/topics/entity-framework');
 	await shortReads.locator('a[href="/bits/bulk-updates-in-entity-framework"]').click();
 	await expect(page.getByRole('link', { name: '#entity-framework' })).toHaveAttribute(
