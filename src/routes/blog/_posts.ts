@@ -3,6 +3,7 @@ import * as path from 'path';
 import { readMarkdownMetadata, sortByDate, traverseFolder } from '#lib/content.js';
 import { ISODate } from '#lib/formatters.js';
 import { publicUrl } from '#lib/variables.js';
+import { normalizeTag } from '#mcp/tags.js';
 import { createHash } from 'crypto';
 import type { TOC, SeriesPost, BlogSeries } from '#lib/models.js';
 import type { LinkedContent } from '#lib/related-links.js';
@@ -489,26 +490,13 @@ function listFiles(filePath: string): string[] {
 }
 
 export function orderTags(tags: string[]) {
-	return Object.entries<number>(
-		tags
-			.filter(
-				(tag) =>
-					tag.toLowerCase() !== 'redux' &&
-					tag.toLowerCase() !== 'developerexperience' &&
-					tag.toLowerCase() !== 'csharp',
-			)
-			.map((tag) => (tag.toLowerCase() === 'dotnet' ? '.NET' : tag))
-			.reduce(
-				(acc, tag) => {
-					acc[tag] = (acc[tag] || 0) + 1;
-					return acc;
-				},
-				{} as Record<string, number>,
-			),
-	)
-		.sort(([v1, c1], [v2, c2]) => c2 - c1 || v2.localeCompare(v1))
+	// Count older Bit tags like "entity-framework" together with "Entity Framework".
+	return [...Map.groupBy(tags, normalizeTag)]
+		.filter(([key]) => key && !['redux', 'developerexperience', 'csharp'].includes(key))
+		.map(([key, labels]) => ({ name: key === '.net' ? '.NET' : labels[0], count: labels.length }))
+		.sort((a, b) => b.count - a.count || b.name.localeCompare(a.name))
 		.slice(0, 15)
-		.map(([v]) => v);
+		.map(({ name }) => name);
 }
 
 export const TAG_COLORS: Partial<Record<string, string>> = {

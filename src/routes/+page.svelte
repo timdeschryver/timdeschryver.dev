@@ -4,6 +4,8 @@
 	import TopicLinks from '#lib/TopicLinks.svelte';
 	import { publicUrl } from '#lib/variables.js';
 
+	let { data } = $props();
+
 	let lastConfetti = 0;
 	async function fireConfetti(evt: MouseEvent | FocusEvent): Promise<void> {
 		if (evt instanceof FocusEvent) {
@@ -58,6 +60,7 @@
 	description="Practical insights on .NET, Angular, testing, and developer tooling from Tim Deschryver, a Belgium-based software engineer and Microsoft MVP."
 	canonical={publicUrl()}
 	type="profile"
+	tags={data.tags}
 	markdown={publicUrl('/index.md')}
 />
 

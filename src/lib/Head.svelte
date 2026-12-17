@@ -71,7 +71,6 @@
 				'Software testing',
 				'AI-assisted development',
 				'Agentic AI',
-				'Sociocracy 3.0',
 				'NgRx',
 				'Angular Testing Library',
 			],
@@ -174,7 +173,11 @@
 	<title>{title}</title>
 	<meta name="description" content={description} />
 	<meta name="author" content={author} />
+	{#if tags.length}
+		<meta name="keywords" content={tags.join(', ')} />
+	{/if}
 	<link rel="canonical" href={canonical} />
+	<link rel="alternate" hreflang="en" href={canonical} />
 	{#if markdown}
 		<link
 			rel="alternate"

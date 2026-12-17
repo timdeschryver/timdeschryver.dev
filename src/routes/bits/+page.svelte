@@ -11,7 +11,7 @@
 	let { data } = $props();
 
 	// svelte-ignore state_referenced_locally
-	const { bits, tags } = data;
+	const { bits, filterTags } = data;
 
 	let query = $state<string | null>(null);
 
@@ -34,6 +34,7 @@
 	description="Short notes about developer tools, new .NET and Angular features, and other topics that I'm excited about."
 	canonical={publicUrl('/bits')}
 	type="collection"
+	tags={data.tags}
 	markdown={publicUrl('/bits.md')}
 	items={bits.slice(0, 20).map((bit) => ({
 		name: bit.metadata.title,
@@ -47,7 +48,7 @@
 	<p>Tools || (new) features || blog posts in a bit format on topics that I'm excited about.</p>
 
 	<div class="mt-normal">
-		{#each tags as tag (tag)}
+		{#each filterTags as tag (tag)}
 			<button
 				class:active={search.hasTag(tag)}
 				aria-pressed={search.hasTag(tag)}

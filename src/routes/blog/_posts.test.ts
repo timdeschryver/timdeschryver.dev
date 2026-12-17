@@ -20,6 +20,14 @@ interface TestPost {
 	series?: { name: string };
 }
 
+it('counts matching tags across posts, field notes and bits and keeps the first label', async () => {
+	const { orderTags } = await import('./_posts');
+
+	expect(
+		orderTags(['Angular', 'Entity Framework', '.NET', 'entity-framework', 'dotnet', '.net']),
+	).toEqual(['.NET', 'Entity Framework', 'Angular']);
+});
+
 describe.sequential('blog post cache', () => {
 	const originalWorkingDirectory = process.cwd();
 	let workingDirectory: string;

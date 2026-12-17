@@ -55,3 +55,4 @@ Allow: /
 Sitemap: https://timdeschryver.dev/sitemap.xml
 
 # LLM-friendly content index: https://timdeschryver.dev/llms.txt
+# AI usage preferences: https://timdeschryver.dev/.well-known/ai.txt

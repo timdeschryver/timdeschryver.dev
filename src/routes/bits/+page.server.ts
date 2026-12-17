@@ -1,11 +1,13 @@
+import { orderTags } from '../blog/_posts';
 import { readBits } from './_bits';
 
 /** @type {import('./$types').PageLoad} */
 export async function load() {
 	const bits = await readBits();
-	const tags = [...new Set(bits.map((bit) => bit.metadata.tags).flat())];
+	const tags = bits.flatMap(({ metadata }) => metadata.tags);
 	return {
 		bits: bits.map(({ metadata }) => ({ metadata })),
-		tags,
+		tags: orderTags(tags),
+		filterTags: [...new Set(tags)],
 	};
 }

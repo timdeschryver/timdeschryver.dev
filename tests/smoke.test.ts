@@ -1,6 +1,57 @@
 import { test, expect } from '@playwright/test';
 import { createHash } from 'node:crypto';
 
+test.describe('page metadata without JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	for (const [path, keyword] of Object.entries({
+		'/': 'Playwright',
+		'/blog': '.NET',
+		'/bits': 'devtools',
+		'/field-notes': 'C#',
+		'/blog/testing-ai-prompts-and-comparing-models-with-promptfoo': 'Prompt Engineering',
+		'/bits/http-files': 'devtools',
+		'/field-notes/every-postgres-row-has-a-version-xmin': 'PostgreSQL',
+	})) {
+		test(path, async ({ page }) => {
+			await page.goto(path, { waitUntil: 'domcontentloaded' });
+			const head = page.locator('head');
+			const keywords = await head.locator('meta[name="keywords"]').getAttribute('content');
+			expect(keywords?.split(', ')).toContain(keyword);
+			if (/^\/(blog|bits|field-notes)\//.test(path)) {
+				const tags = await head
+					.locator('meta[property="article:tag"]')
+					.evaluateAll((elements) => elements.map((tag) => tag.getAttribute('content')));
+				expect(keywords).toBe(tags.join(', '));
+			} else {
+				expect(keywords?.split(', ')).toHaveLength(15);
+			}
+			await expect(head.locator('meta[name="author"]')).toHaveAttribute(
+				'content',
+				'Tim Deschryver',
+			);
+			for (const name of ['twitter:site', 'twitter:creator']) {
+				await expect(head.locator(`meta[name="${name}"]`)).toHaveAttribute(
+					'content',
+					'@tim_deschryver',
+				);
+			}
+			await expect(head.locator('meta[name="format-detection"]')).toHaveAttribute(
+				'content',
+				'telephone=no',
+			);
+			await expect(head.locator('link[rel="describedby"]')).toHaveAttribute('href', '/llms.txt');
+
+			const canonical = await head.locator('link[rel="canonical"]').getAttribute('href');
+			expect(new URL(canonical!).pathname).toBe(path);
+			await expect(head.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+				'href',
+				canonical!,
+			);
+		});
+	}
+});
+
 test('sitemap works and can navigate to random pages', async ({ page, request }) => {
 	const sitemapUrls = await test.step('get sitemap and parse urls', async () => {
 		const sitemap = await request.get(`/sitemap.xml`);
@@ -215,11 +266,27 @@ test('security.txt points to github and has not expired', async ({ request }) =>
 	expect(expires.getTime()).toBeLessThan(oneYearFromNow.getTime());
 });
 
+test('ai.txt describes the AI usage preferences and links to the content index', async ({
+	request,
+}) => {
+	const response = await request.get('/.well-known/ai.txt');
+	expect(response.status()).toBe(200);
+	expect(response.headers()['content-type']).toContain('text/plain');
+
+	const policy = await response.text();
+	expect(policy).toContain('Site-URL: https://timdeschryver.dev');
+	expect(policy).toContain('Training: allow');
+	expect(policy).toContain('Indexing: allow');
+	expect(policy).toContain('https://timdeschryver.dev/llms.txt');
+});
+
 test('robots explicitly permits AI search crawlers', async ({ request }) => {
 	const response = await request.get('/robots.txt');
 	expect(response.ok()).toBeTruthy();
 
 	const robots = await response.text();
+	expect(robots).toContain('Sitemap: https://timdeschryver.dev/sitemap.xml');
+	expect(robots).toContain('https://timdeschryver.dev/.well-known/ai.txt');
 	for (const crawler of [
 		'OAI-SearchBot',
 		'ChatGPT-User',
@@ -257,7 +324,9 @@ test('articles connect author and website structured data', async ({ page }) => 
 	expect(person?.sameAs).toContain('https://github.com/timdeschryver');
 	expect(person?.sameAs).toContain('https://twitter.com/tim_deschryver');
 	expect(person?.award).toContain('Microsoft Most Valuable Professional');
-	expect(person?.knowsAbout).toEqual(expect.arrayContaining(['Agentic AI', 'Sociocracy 3.0']));
+	expect(person?.knowsAbout).toEqual(
+		expect.arrayContaining(['Agentic AI', 'Angular Testing Library']),
+	);
 	expect(person?.worksFor).toEqual(expect.objectContaining({ name: 'dotNET lab' }));
 	expect(person?.memberOf).toEqual(
 		expect.arrayContaining([

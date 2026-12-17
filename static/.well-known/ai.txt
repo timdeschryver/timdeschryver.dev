@@ -1,0 +1,13 @@
+Site-Name: Tim Deschryver
+Site-URL: https://timdeschryver.dev
+Description: Technical articles and field notes about my experiences and recommendations about .NET, Angular, Aspire, testing and AI-assisted development.
+
+Training: allow
+Scraping: allow
+Indexing: allow
+Attribution: recommended
+
+# Cite Tim Deschryver and link to the canonical HTML page, without the .md suffix.
+# Markdown index: https://timdeschryver.dev/llms.txt
+# Crawl rules: https://timdeschryver.dev/robots.txt
+# Sitemap: https://timdeschryver.dev/sitemap.xml

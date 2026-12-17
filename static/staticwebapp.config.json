@@ -137,6 +137,7 @@
 		"Referrer-Policy": "strict-origin-when-cross-origin"
 	},
 	"mimeTypes": {
+		".txt": "text/plain; charset=utf-8",
 		".md": "text/markdown; charset=utf-8",
 		".linkset": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"",
 		".jwks": "application/http-message-signatures-directory+json",

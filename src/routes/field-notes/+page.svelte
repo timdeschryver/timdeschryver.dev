@@ -20,6 +20,7 @@
 	description={fieldNotesSection.description}
 	canonical={publicUrl('/field-notes')}
 	type="collection"
+	tags={data.tags}
 	markdown={publicUrl('/field-notes.md')}
 	items={fieldNotes.slice(0, 20).map((fieldNote) => ({
 		name: fieldNote.metadata.title,
