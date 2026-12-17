@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   id-token: write
   contents: read
   pull-requests: write
@@ -71,6 +72,27 @@ jobs:
       # - name: 🧑‍🤝‍🧑 Fetching Contributors
       #   run: npm run contributors
 
+      # Cached HTML can still reference an older SvelteKit entry point and its imports.
+      # Snapshot this build before merging so each release expires independently.
+      - name: Keep recent production assets available
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp -R build/_app/immutable "$RUNNER_TEMP/immutable"
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=sveltekit-immutable" --jq '
+            [.artifacts[] | select(.expired == false and
+              .workflow_run.head_branch == "main" and
+              .workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | sort_by(.created_at) | reverse | .[:10][].workflow_run.id')
+          for run in $runs; do
+            if gh run download "$run" --name sveltekit-immutable --dir "$RUNNER_TEMP/$run"; then
+              rsync -r --ignore-existing "$RUNNER_TEMP/$run/" build/_app/immutable/
+            else
+              echo "::warning::Could not restore immutable assets from run $run"
+            fi
+          done
+
       - name: 🚀 Build And Deploy
         id: swa
         uses: Azure/static-web-apps-deploy@v1
@@ -85,6 +107,17 @@ jobs:
         env:
           VITE_PUBLIC_HASH: ${{ github.sha }}
           VITE_PUBLIC_BASE_PATH: ${{ vars.PUBLIC_BASE_PATH }}
+
+      - name: Archive this release's immutable assets
+        if: github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: sveltekit-immutable
+          path: ${{ runner.temp }}/immutable
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: error
 
       # The Worker serves /mcp and /a2a on the site's domain (see mcp/wrangler.jsonc)
       # `pnpm run deploy` because `pnpm deploy` is a built-in pnpm command

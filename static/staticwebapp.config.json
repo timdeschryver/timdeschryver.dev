@@ -59,6 +59,36 @@
 			"statusCode": 301
 		},
 		{
+			"route": "/snippets/destructure-an-object-to-remove-a-property",
+			"redirect": "/blog/destructure-an-object-to-remove-a-property",
+			"statusCode": 301
+		},
+		{
+			"route": "/snippets/multiple-service-calls-from-an-effect",
+			"redirect": "/blog/multiple-service-calls-from-an-effect",
+			"statusCode": 301
+		},
+		{
+			"route": "/posts/google-maps-as-an-angular-component",
+			"redirect": "/blog/google-maps-as-an-angular-component",
+			"statusCode": 301
+		},
+		{
+			"route": "/posts/start-using-ngrx-effects-for-this",
+			"redirect": "/blog/start-using-ngrx-effects-for-this",
+			"statusCode": 301
+		},
+		{
+			"route": "/posts/reseed-your-database-with-cypress",
+			"redirect": "/blog/reseed-your-database-with-cypress",
+			"statusCode": 301
+		},
+		{
+			"route": "/posts/writing-a-devto-blog-post-with-vscode",
+			"redirect": "/blog/writing-a-devto-blog-post-with-vscode",
+			"statusCode": 301
+		},
+		{
 			"route": "/posts/*",
 			"redirect": "/blog",
 			"statusCode": 301
