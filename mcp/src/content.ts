@@ -121,7 +121,7 @@ export function searchContent(
 	items: ContentItem[],
 	{ query, type, topic, limit = 10 }: ContentQuery,
 ) {
-	const terms = keywords(query ?? '');
+	const terms = keywords(query ?? '').map((term) => ({ term, tag: normalizeTag(term) }));
 	const topicName = topic && normalizeTag(topic);
 
 	return items
@@ -129,7 +129,12 @@ export function searchContent(
 		.filter((item) => !topicName || item.topics.some((t) => normalizeTag(t) === topicName))
 		.map((item) => ({ item, score: score(item, terms) }))
 		.filter(({ score }) => terms.length === 0 || score > 0)
-		.sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date))
+		.sort((a, b) => {
+			if (a.score !== b.score) return b.score - a.score;
+			// ISO dates (YYYY-MM-DD) sort chronologically without a locale-aware comparison.
+			if (a.item.date === b.item.date) return 0;
+			return a.item.date > b.item.date ? -1 : 1;
+		})
 		.slice(0, limit)
 		.map(({ item }) => item);
 }
@@ -156,14 +161,14 @@ function contentPath(url: string) {
 
 // Count each keyword once, in its strongest field. Two distinct description matches
 // outweigh one word repeated in the title, tags, description and examples.
-function score(item: ContentItem, terms: string[]) {
+function score(item: ContentItem, terms: { term: string; tag: string }[]) {
 	const title = item.title.toLowerCase();
 	const topics = item.topics.map(normalizeTag);
 	const description = item.description.toLowerCase();
 	let total = 0;
-	for (const term of terms) {
+	for (const { term, tag } of terms) {
 		if (title.includes(term)) total += 5;
-		else if (topics.some((topic) => topic.includes(normalizeTag(term)))) total += 4;
+		else if (topics.some((topic) => topic.includes(tag))) total += 4;
 		else if (description.includes(term)) total += 3;
 		else if (item.searchTerms?.includes(term) || item.searchTerms?.includes(`${term}s`)) total++;
 	}

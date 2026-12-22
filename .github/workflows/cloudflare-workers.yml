@@ -1,4 +1,4 @@
-name: Azure Static Web Apps CI/CD
+name: Cloudflare Workers CI/CD
 
 on:
   push:
@@ -12,7 +12,6 @@ on:
 
 permissions:
   actions: read
-  id-token: write
   contents: read
   pull-requests: write
 
@@ -22,11 +21,11 @@ concurrency:
 
 jobs:
   build_and_deploy:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     name: 🚀 Build and Deploy
     outputs:
-      swa_url: ${{ steps.swa.outputs.static_web_app_url }}
+      site_url: ${{ steps.preview.outputs.deployment_url || steps.production.outputs.site_url }}
     steps:
       - name: 🛎️ Checkout
         uses: actions/checkout@v6
@@ -56,21 +55,15 @@ jobs:
           WEB_BOT_AUTH_PRIVATE_KEY: ${{ secrets.WEB_BOT_AUTH_PRIVATE_KEY }}
 
       - name: 🧪 Unit Test
-        run: pnpm test:unit
+        run: pnpm test:unit --run
 
-      - name: ⏳ Install MCP Worker Dependencies
+      - name: ⏳ Install Worker Dependencies
         working-directory: mcp
         run: pnpm install --frozen-lockfile
 
-      - name: 🧪 Test MCP Worker
+      - name: 🧪 Test Worker
         working-directory: mcp
         run: pnpm check && pnpm test
-
-      # - name: 🎭 Install Playwright
-      #   run: npx playwright install --with-deps
-
-      # - name: 🧑‍🤝‍🧑 Fetching Contributors
-      #   run: npm run contributors
 
       # Cached HTML can still reference an older SvelteKit entry point and its imports.
       # Snapshot this build before merging so each release expires independently.
@@ -93,20 +86,51 @@ jobs:
             fi
           done
 
-      - name: 🚀 Build And Deploy
-        id: swa
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_ROCK_0FB035B03 }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          action: 'upload'
-          skip_app_build: true
-          app_location: 'build'
-          skip_api_build: true
-          production_branch: 'main'
+      - name: Check Worker bundle
+        working-directory: mcp
+        run: pnpm exec wrangler deploy --dry-run
+
+      - name: Deploy PR preview
+        id: preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+        working-directory: mcp
         env:
-          VITE_PUBLIC_HASH: ${{ github.sha }}
-          VITE_PUBLIC_BASE_PATH: ${{ vars.PUBLIC_BASE_PATH }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-preview.jsonl
+        run: |
+          # Static asset upload progress also goes to stdout, even with --json.
+          pnpm exec wrangler preview --name "pr-$PR_NUMBER"
+          output=$(jq -ces 'map(select(.type == "preview")) | last' "$WRANGLER_OUTPUT_FILE_PATH")
+          if ! preview_url=$(jq -er '.preview_urls[0]' <<< "$output"); then
+            echo "::error::Enable Preview under Domains → Worker URL on timdeschryver-dev-mcp and rerun this job."
+            exit 1
+          fi
+          deployment_url=$(jq -er '.deployment_urls[0] // .preview_urls[0]' <<< "$output")
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
+          echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
+          echo "[PR preview]($preview_url) · [This build]($deployment_url)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Link the stable preview on the pull request
+        if: steps.preview.outputs.preview_url && (github.event.action == 'opened' || github.event.action == 'reopened')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_URL: ${{ steps.preview.outputs.preview_url }}
+        run: gh pr comment "$PR_NUMBER" --body "[Cloudflare preview]($PREVIEW_URL) updates with each push."
+
+      - name: Deploy site, MCP and A2A to production
+        id: production
+        if: github.event_name == 'push'
+        working-directory: mcp
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm run deploy
+          echo "site_url=https://timdeschryver.dev" >> "$GITHUB_OUTPUT"
 
       - name: Archive this release's immutable assets
         if: github.event_name == 'push'
@@ -119,31 +143,12 @@ jobs:
           overwrite: true
           if-no-files-found: error
 
-      # The Worker serves /mcp and /a2a on the site's domain (see mcp/wrangler.jsonc)
-      # `pnpm run deploy` because `pnpm deploy` is a built-in pnpm command
-      - name: ☁️ Deploy MCP Worker
-        if: github.event_name == 'push'
-        working-directory: mcp
-        run: pnpm run deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      # Invalidate instead of purge: cached pages are marked stale (not removed),
-      # so they can be served while Cloudflare fetches the new version (stale-while-revalidate)
-      - name: 🧹 Invalidate Cloudflare Cache
-        if: github.event_name == 'push'
-        run: |
-          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/invalidate_cache" \
-            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            -H "Content-Type: application/json" \
-            --data '{"purge_everything":true}'
-        env:
-          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-
   smoke_test_job:
     name: ☁️ Smoke test
+    if: needs.build_and_deploy.outputs.site_url != ''
+    permissions:
+      contents: read
+      id-token: write
     needs: build_and_deploy
     runs-on: ubuntu-latest
     steps:
@@ -163,22 +168,18 @@ jobs:
         with:
           node-version-file: '.node-version'
 
-      - name: � Setup pnpm
+      - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v6
 
       - name: 🔎 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Not needed because of Playwright Service
-      # - name: 🎭 Install Playwright
-      #   run: npx playwright install --with-deps
-
-      - name: 🧪 Run Playwright Tests on ${{ needs.build_and_deploy.outputs.swa_url }}
+      - name: 🧪 Run Playwright Tests on ${{ needs.build_and_deploy.outputs.site_url }}
         run: pnpm exec playwright test --config=playwright.service.config.ts
         env:
           PLAYWRIGHT_SERVICE_URL: ${{ secrets.PLAYWRIGHT_SERVICE_URL }}
           PLAYWRIGHT_SERVICE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
-          PLAYWRIGHT_TEST_BASE_URL: ${{ needs.build_and_deploy.outputs.swa_url }}
+          PLAYWRIGHT_TEST_BASE_URL: ${{ needs.build_and_deploy.outputs.site_url }}
 
       - name: 📦 Upload Test Results Artifact
         uses: actions/upload-artifact@v7
@@ -236,13 +237,30 @@ jobs:
           AFTER: ${{ github.sha }}
 
   close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    name: Close Pull Request Job
+    name: Delete PR preview
+    permissions:
+      contents: read
     steps:
-      - name: 📕 Close Pull Request
-        id: closepullrequest
-        uses: Azure/static-web-apps-deploy@v1
+      - uses: actions/checkout@v6
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_ROCK_0FB035B03 }}
-          action: 'close'
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Install Wrangler
+        working-directory: mcp
+        run: pnpm install --frozen-lockfile
+
+      - name: Delete preview and its deployments
+        working-directory: mcp
+        run: pnpm exec wrangler preview delete --name "pr-$PR_NUMBER" --skip-confirmation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

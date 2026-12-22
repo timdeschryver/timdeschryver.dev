@@ -356,9 +356,19 @@ test('homepage works ', async ({ page }) => {
 	await expect(socialProfiles.getByRole('link')).toHaveCount(4);
 });
 
-test('blog works ', async ({ page }) => {
+test('the blog serves the deployed build', async ({ page }) => {
 	const response = await page.goto('/blog');
 	expect(response?.ok()).toBeTruthy();
+
+	const footer = page.getByRole('contentinfo');
+	await expect(footer.getByRole('link', { name: 'Cloudflare' })).toBeVisible();
+	const sha = process.env.GITHUB_SHA;
+	if (sha && process.env.PLAYWRIGHT_TEST_BASE_URL) {
+		await expect(footer.getByRole('link', { name: sha.slice(0, 6), exact: true })).toHaveAttribute(
+			'href',
+			`https://github.com/timdeschryver/timdeschryver.dev/commit/${sha}`,
+		);
+	}
 });
 
 test('bits index exposes summaries instead of duplicate full articles', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { markdownPath, searchContent } from './content';
-import { fetchContentIndex, fetchText, formatItem } from './site';
+import { fetchContentIndex, fetchText, formatItem, type Site } from './site';
 
 // A stateless, read-only A2A agent (https://a2a-protocol.org/latest/specification/) over the JSON-RPC binding, routed at /a2a
 // The site publishes its Agent Card at /.well-known/agent-card.json (src/routes/.well-known/agent-card.json/+server.ts)
@@ -67,7 +67,7 @@ const noPushNotifications = () => {
 	);
 };
 
-const methods: Record<string, (params: unknown, siteUrl: string) => Promise<unknown>> = {
+const methods: Record<string, (params: unknown, site: Site) => Promise<unknown>> = {
 	SendMessage: sendMessage,
 	SendStreamingMessage: noStreaming,
 	SubscribeToTask: noStreaming,
@@ -91,7 +91,7 @@ const methods: Record<string, (params: unknown, siteUrl: string) => Promise<unkn
 	},
 };
 
-export async function handleA2ARequest(request: Request, siteUrl: string): Promise<Response> {
+export async function handleA2ARequest(request: Request, site: Site): Promise<Response> {
 	if (request.method === 'OPTIONS')
 		return new Response(null, { status: 204, headers: corsHeaders });
 	if (request.method !== 'POST') {
@@ -144,7 +144,7 @@ export async function handleA2ARequest(request: Request, siteUrl: string): Promi
 	}
 
 	try {
-		return jsonResponse({ jsonrpc: '2.0', id, result: await method(body.params, siteUrl) });
+		return jsonResponse({ jsonrpc: '2.0', id, result: await method(body.params, site) });
 	} catch (error) {
 		if (error instanceof A2AError) return errorResponse(id, error);
 		console.error(error);
@@ -152,7 +152,7 @@ export async function handleA2ARequest(request: Request, siteUrl: string): Promi
 	}
 }
 
-async function sendMessage(params: unknown, siteUrl: string) {
+async function sendMessage(params: unknown, site: Site) {
 	const message = isRecord(params) ? params.message : undefined;
 	if (!isMessage(message)) {
 		throw new A2AError(
@@ -189,27 +189,27 @@ async function sendMessage(params: unknown, siteUrl: string) {
 			messageId: crypto.randomUUID(),
 			contextId: message.contextId ?? crypto.randomUUID(),
 			role: 'ROLE_AGENT',
-			parts: [{ text: await answer(text, siteUrl), mediaType }],
+			parts: [{ text: await answer(text, site), mediaType }],
 		},
 	};
 }
 
-async function answer(text: string, siteUrl: string) {
+async function answer(text: string, site: Site) {
 	const urls = (text.match(/https?:\/\/\S+/g) ?? []).map((url) =>
 		url.replace(/[.,;:!?)\]'"]+$/, ''),
 	);
 	const read = urls
-		.map((url) => ({ url, path: markdownPath(url, siteUrl) }))
+		.map((url) => ({ url, path: markdownPath(url, site.SITE_URL) }))
 		.find(({ path }) => path);
 	if (read?.path) {
-		const markdown = await fetchText(new URL(read.path, siteUrl).href, false);
+		const markdown = await fetchText(site, read.path, false);
 		return (
 			markdown ??
 			`No article or guide found at ${read.url}. Ask for content about a topic to find its URL.`
 		);
 	}
 
-	const items = await fetchContentIndex(siteUrl);
+	const items = await fetchContentIndex(site);
 	const results = searchContent(items, {
 		query: text.replace(/https?:\/\/\S+/g, ' '),
 	});

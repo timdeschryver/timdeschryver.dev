@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorCodes, handleA2ARequest } from './a2a';
 
 const siteUrl = 'https://timdeschryver.dev';
+const site = { SITE_URL: siteUrl, ASSETS: { fetch: vi.fn() } };
 
 const llmsTxt = `# Tim Deschryver
 
@@ -38,16 +39,13 @@ const pages: Record<string, string> = {
 };
 
 beforeEach(() => {
-	vi.stubGlobal(
-		'fetch',
-		vi.fn(async (url: string) =>
-			url in pages ? new Response(pages[url]) : new Response('Not Found', { status: 404 }),
-		),
+	site.ASSETS.fetch.mockImplementation(async (url: string) =>
+		url in pages ? new Response(pages[url]) : new Response('Not Found', { status: 404 }),
 	);
 });
 
 afterEach(() => {
-	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
 
 async function send(body: unknown, headers: Record<string, string> = { 'A2A-Version': '1.0' }) {
@@ -57,7 +55,7 @@ async function send(body: unknown, headers: Record<string, string> = { 'A2A-Vers
 			headers: { 'Content-Type': 'application/json', ...headers },
 			body: typeof body === 'string' ? body : JSON.stringify(body),
 		}),
-		siteUrl,
+		site,
 	);
 	expect(response.status).toBe(200);
 	expect(response.headers.get('Content-Type')).toBe('application/json');
@@ -186,10 +184,7 @@ describe('SendMessage', () => {
 	});
 
 	it('returns an internal error when the content cannot be read', async () => {
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () => new Response('Bad Gateway', { status: 502 })),
-		);
+		site.ASSETS.fetch.mockResolvedValueOnce(new Response('Bad Gateway', { status: 502 }));
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const response = await sendMessage({ parts: [{ text: 'typescript' }] });
@@ -200,23 +195,20 @@ describe('SendMessage', () => {
 
 describe('JSON-RPC', () => {
 	it('finds an API in the static search index without returning internal search terms', async () => {
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async () =>
-				Response.json({
-					posts: [
-						{
-							title: 'Catalog tools',
-							slug: 'catalog',
-							tags: ['MCP'],
-							date: '2026-01-02',
-							description: 'A sample catalog',
-							searchTerms: ['searchproducts', 'internalterm'],
-						},
-					],
-					bits: [],
-				}),
-			),
+		site.ASSETS.fetch.mockResolvedValueOnce(
+			Response.json({
+				posts: [
+					{
+						title: 'Catalog tools',
+						slug: 'catalog',
+						tags: ['MCP'],
+						date: '2026-01-02',
+						description: 'A sample catalog',
+						searchTerms: ['searchproducts', 'internalterm'],
+					},
+				],
+				bits: [],
+			}),
 		);
 		const response = await sendMessage({ parts: [{ text: 'SearchProducts' }] });
 		const answer = response.result.message.parts[0].text;
@@ -267,7 +259,7 @@ describe('JSON-RPC', () => {
 	});
 
 	it('only accepts POST requests', async () => {
-		const response = await handleA2ARequest(new Request(`${siteUrl}/a2a`), siteUrl);
+		const response = await handleA2ARequest(new Request(`${siteUrl}/a2a`), site);
 
 		expect(response.status).toBe(405);
 		expect(response.headers.get('Allow')).toBe('POST');
@@ -276,7 +268,7 @@ describe('JSON-RPC', () => {
 	it('allows cross-origin requests', async () => {
 		const response = await handleA2ARequest(
 			new Request(`${siteUrl}/a2a`, { method: 'OPTIONS' }),
-			siteUrl,
+			site,
 		);
 
 		expect(response.status).toBe(204);

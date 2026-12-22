@@ -142,6 +142,17 @@ describe('searchContent', () => {
 		]);
 	});
 
+	it('breaks score ties by newest date and keeps the original order for equal dates', () => {
+		const older = { ...items[0], date: '2025-12-31' };
+		const first = { ...items[0], date: '2026-01-01', slug: 'first' };
+		const second = { ...first, slug: 'second' };
+		expect(searchContent([older, first, second], { query: 'Angular' })).toEqual([
+			first,
+			second,
+			older,
+		]);
+	});
+
 	it('ranks title matches above description matches', () => {
 		expect(searchContent(items, { query: 'Signal' }).map((item) => item.slug)).toEqual([
 			'testing-signals-with-angular-testing-library',

@@ -1,0 +1,69 @@
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=10886400; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+
+/
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </blog/rss.xml>; rel="alternate"; type="application/rss+xml"; title="Tim Deschryver"
+
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+  Link: </.well-known/api-catalog>; rel="api-catalog"
+
+/.well-known/http-message-signatures-directory
+  Content-Type: application/http-message-signatures-directory+json
+
+/.well-known/agent-skills/*
+  Access-Control-Allow-Origin: *
+
+/.well-known/mcp/server-card.json
+  Access-Control-Allow-Origin: *
+
+/.well-known/site.standard.publication
+  Content-Type: text/plain; charset=utf-8
+
+/blog/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.jpg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.jpeg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.gif
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.webp
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.avif
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.svg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.ico
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.pdf
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/_app/immutable/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

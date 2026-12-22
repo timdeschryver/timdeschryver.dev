@@ -4,15 +4,30 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2026-10-01",
 	"compatibility_flags": ["nodejs_compat"],
-	// Only reachable on the site's domain, Cloudflare sends the other paths to the static site
+	// Keep the API routes so removing only the wildcard restores the previous website origin.
 	"workers_dev": false,
+	"preview_urls": true,
 	"routes": [
 		{ "pattern": "timdeschryver.dev/mcp", "zone_name": "timdeschryver.dev" },
 		{ "pattern": "timdeschryver.dev/mcp/*", "zone_name": "timdeschryver.dev" },
 		{ "pattern": "timdeschryver.dev/a2a", "zone_name": "timdeschryver.dev" },
+		{ "pattern": "timdeschryver.dev/*", "zone_name": "timdeschryver.dev" },
 	],
+	"assets": {
+		"directory": "../build",
+		"binding": "ASSETS",
+		"html_handling": "drop-trailing-slash",
+		// No not_found_handling: unmatched URLs reach the Worker, which serves the 404 page
+		// without the headers that static/_headers sets for the path (see fetchAsset in src/site.ts).
+		"run_worker_first": ["/mcp", "/mcp/*", "/a2a"],
+	},
 	"vars": {
 		"SITE_URL": "https://timdeschryver.dev",
+	},
+	"previews": {
+		"vars": {
+			"SITE_URL": "https://timdeschryver.dev",
+		},
 	},
 	"observability": {
 		"enabled": true,

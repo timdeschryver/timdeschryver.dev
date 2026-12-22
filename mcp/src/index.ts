@@ -4,15 +4,30 @@ import { z } from 'zod';
 import { handleA2ARequest } from './a2a';
 import { contentTypes, markdownPath, searchContent } from './content';
 import { serverCard, serverCardMediaType, serverInfo } from './server-card';
-import { fetchContentIndex, fetchText, formatItem } from './site';
+import { fetchAsset, fetchContentIndex, fetchText, formatItem, type Site } from './site';
 
-interface Env {
-	SITE_URL: string;
-}
+const searchInput = z.object({
+	query: z
+		.string()
+		.optional()
+		.describe('Keywords, an API name or a question, e.g. "How do I test Angular signal inputs?"'),
+	type: z
+		.enum(contentTypes)
+		.optional()
+		.describe('Return only blog posts, field notes, developer bits or curated topic guides'),
+	topic: z.string().optional().describe('Only return content with this topic, e.g. "Angular"'),
+	limit: z.number().int().min(1).max(50).default(10),
+});
 
-// A stateless, read-only MCP server for the content of the site, routed at /mcp (see wrangler.jsonc)
-// The same Worker serves the A2A agent at /a2a (see a2a.ts)
-// The content is read from the static site's search index and Markdown pages.
+const readInput = z.object({
+	url: z
+		.string()
+		.describe(
+			'The URL returned by search_content, e.g. "https://timdeschryver.dev/topics/playwright"',
+		),
+});
+
+// Cloudflare serves matching static assets directly. Only the APIs and unmatched URLs reach here.
 export default {
 	fetch(request, env, ctx) {
 		const { pathname } = new URL(request.url);
@@ -20,14 +35,17 @@ export default {
 			return serverCardResponse(request, env.SITE_URL);
 		}
 		if (pathname === '/a2a') {
-			return handleA2ARequest(request, env.SITE_URL);
+			return handleA2ARequest(request, env);
+		}
+		if (pathname === '/mcp' || pathname.startsWith('/mcp/')) {
+			return createMcpHandler(() => createServer(env))(request, env, ctx);
 		}
 
-		return createMcpHandler(() => createServer(env.SITE_URL))(request, env, ctx);
+		return fetchAsset(env, request);
 	},
-} satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler<Site>;
 
-function createServer(siteUrl: string) {
+function createServer(site: Site) {
 	const server = new McpServer(serverInfo, {
 		instructions:
 			'Use search_content to find topic guides, blog posts, field notes and developer bits by Tim Deschryver about .NET, Angular, testing, and AI-assisted development, then read_content to read one as Markdown. Cite the canonical URL (without the .md suffix).',
@@ -39,27 +57,11 @@ function createServer(siteUrl: string) {
 			title: 'Search content',
 			description:
 				'Searches topic guides, blog posts, field notes and developer bits by title, topic, description, heading and API name. Without a query, returns the most recent content.',
-			inputSchema: z.object({
-				query: z
-					.string()
-					.optional()
-					.describe(
-						'Keywords, an API name or a question, e.g. "How do I test Angular signal inputs?"',
-					),
-				type: z
-					.enum(contentTypes)
-					.optional()
-					.describe('Return only blog posts, field notes, developer bits or curated topic guides'),
-				topic: z
-					.string()
-					.optional()
-					.describe('Only return content with this topic, e.g. "Angular"'),
-				limit: z.number().int().min(1).max(50).default(10),
-			}),
+			inputSchema: searchInput,
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async (query) => {
-			const items = await fetchContentIndex(siteUrl);
+			const items = await fetchContentIndex(site);
 			const results = searchContent(items, query);
 			const text = results.length ? results.map(formatItem).join('\n') : 'No content found.';
 			return { content: [{ type: 'text', text }] };
@@ -72,18 +74,12 @@ function createServer(siteUrl: string) {
 			title: 'Read content',
 			description:
 				'Returns a topic guide, blog post, field note or developer bit as Markdown, including its front matter.',
-			inputSchema: z.object({
-				url: z
-					.string()
-					.describe(
-						'The URL returned by search_content, e.g. "https://timdeschryver.dev/topics/playwright"',
-					),
-			}),
+			inputSchema: readInput,
 			annotations: { readOnlyHint: true, openWorldHint: false },
 		},
 		async ({ url }) => {
-			const path = markdownPath(url, siteUrl);
-			const markdown = path && (await fetchText(new URL(path, siteUrl).href, false));
+			const path = markdownPath(url, site.SITE_URL);
+			const markdown = path && (await fetchText(site, path, false));
 			if (!markdown) {
 				return {
 					content: [
@@ -100,7 +96,7 @@ function createServer(siteUrl: string) {
 		},
 	);
 
-	const indexUrl = new URL('/llms.txt', siteUrl).href;
+	const indexUrl = new URL('/llms.txt', site.SITE_URL).href;
 	server.registerResource(
 		'content-index',
 		indexUrl,
@@ -111,7 +107,9 @@ function createServer(siteUrl: string) {
 			mimeType: 'text/plain',
 		},
 		async (uri) => ({
-			contents: [{ uri: uri.href, mimeType: 'text/plain', text: await fetchText(indexUrl) }],
+			contents: [
+				{ uri: uri.href, mimeType: 'text/plain', text: await fetchText(site, '/llms.txt') },
+			],
 		}),
 	);
 
