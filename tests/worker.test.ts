@@ -57,6 +57,19 @@ test('unknown paths serve the SvelteKit 404 page without the headers of the miss
 	}
 });
 
+test('videos support the range requests that Safari needs', async ({ request }) => {
+	const video = '/bits/improvements-to-dotnet-test-in-net-9/images/video.mp4';
+	const full = await request.get(video);
+	expect(full.status()).toBe(200);
+	expect(full.headers()['content-type']).toBe('video/mp4');
+	const { length } = await full.body();
+
+	const part = await request.get(video, { headers: { Range: 'bytes=0-1' } });
+	expect(part.status()).toBe(206);
+	expect(part.headers()['content-range']).toBe(`bytes 0-1/${length}`);
+	expect(await part.body()).toEqual((await full.body()).subarray(0, 2));
+});
+
 test('MCP searches the deployed index and A2A reads the deployed Markdown', async ({ request }) => {
 	const card = await request.get('/mcp/server-card');
 	expect(card.headers()['content-type']).toContain('application/mcp-server-card+json');

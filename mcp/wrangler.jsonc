@@ -19,7 +19,8 @@
 		"html_handling": "drop-trailing-slash",
 		// No not_found_handling: unmatched URLs reach the Worker, which serves the 404 page
 		// without the headers that static/_headers sets for the path (see fetchAsset in src/site.ts).
-		"run_worker_first": ["/mcp", "/mcp/*", "/a2a"],
+		// The Worker adds the range requests that Safari needs to play videos (see src/range.ts).
+		"run_worker_first": ["/mcp", "/mcp/*", "/a2a", "/*.mp4", "/*.webm"],
 	},
 	"vars": {
 		"SITE_URL": "https://timdeschryver.dev",

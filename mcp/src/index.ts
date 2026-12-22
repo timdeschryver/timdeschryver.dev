@@ -3,6 +3,7 @@ import { createMcpHandler } from 'agents/mcp/server';
 import { z } from 'zod';
 import { handleA2ARequest } from './a2a';
 import { contentTypes, markdownPath, searchContent } from './content';
+import { withRange } from './range';
 import { serverCard, serverCardMediaType, serverInfo } from './server-card';
 import { fetchAsset, fetchContentIndex, fetchText, formatItem, type Site } from './site';
 
@@ -27,9 +28,9 @@ const readInput = z.object({
 		),
 });
 
-// Cloudflare serves matching static assets directly. Only the APIs and unmatched URLs reach here.
+// Cloudflare serves matching static assets directly. Only the APIs, videos and unmatched URLs reach here.
 export default {
-	fetch(request, env, ctx) {
+	async fetch(request, env, ctx) {
 		const { pathname } = new URL(request.url);
 		if (pathname === '/mcp/server-card') {
 			return serverCardResponse(request, env.SITE_URL);
@@ -41,7 +42,7 @@ export default {
 			return createMcpHandler(() => createServer(env))(request, env, ctx);
 		}
 
-		return fetchAsset(env, request);
+		return withRange(request, await fetchAsset(env, request));
 	},
 } satisfies ExportedHandler<Site>;
 
