@@ -214,6 +214,24 @@ test('empty blog searches provide a clear recovery action', async ({ page }) => 
 	await expect(page.locator('main article').first()).toBeVisible();
 });
 
+test('blog, bit and field note overviews use the same publication date style', async ({ page }) => {
+	async function dateStyle(path: string) {
+		await page.goto(path);
+		return page
+			.locator('main article time')
+			.first()
+			.evaluate((date) => {
+				const { fontFamily, fontSize, fontWeight, letterSpacing, textTransform } =
+					getComputedStyle(date);
+				return { fontFamily, fontSize, fontWeight, letterSpacing, textTransform };
+			});
+	}
+
+	const bits = await dateStyle('/bits');
+	expect(await dateStyle('/blog')).toEqual(bits);
+	expect(await dateStyle('/field-notes')).toEqual(bits);
+});
+
 test('blog overview actions align below the publication date', async ({ page }) => {
 	await page.goto('/blog');
 	const firstPost = page.locator('main article').first();

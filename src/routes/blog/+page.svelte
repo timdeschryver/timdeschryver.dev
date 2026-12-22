@@ -442,15 +442,21 @@
 		align-items: baseline;
 		margin-top: 0;
 		color: var(--text-color-light);
+		font-size: 0.78rem;
+	}
+
+	.post-meta time {
+		margin-top: 0;
+		font-size: 1em;
+	}
+
+	.post-type {
+		color: var(--text-color);
 		font-family: var(--head-font);
 		font-size: 0.72rem;
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-	}
-
-	.post-type {
-		color: var(--text-color);
 	}
 
 	.post-description {
