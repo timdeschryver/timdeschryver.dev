@@ -3,8 +3,7 @@ import { publicUrl } from '#lib/variables.js';
 export const prerender = true;
 
 // The RFC 9727 API catalog, served at /.well-known/api-catalog
-// Azure Static Web Apps derives the content type from the file extension,
-// so the catalog is prerendered as a .linkset file and rewritten (see staticwebapp.config.json and hooks.ts)
+// Keep the headers of the prerendered file in sync with static/_headers.
 export function GET() {
 	const catalog = {
 		linkset: [

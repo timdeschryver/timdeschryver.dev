@@ -1,0 +1,46 @@
+/posts /blog 301
+/blog/configuring-angular-oidc-client-with-the-new-functional-apis /blog/configuring-angular-auth-oidc-client-with-the-new-functional-apis 301
+/blog/be-proactive-when-you-join-an-existing-angular-project /blog/be-proactive-when-you-join-an-angular-project 301
+/blog/i-tried-the-angular-standalone-migration-and-here-is-the-results /blog/i-tried-the-angular-standalone-migration-and-here-is-the-result 301
+/blog/Sending-browser-opentelemetry-traces-from-an-angular-application-to-net-aspire /blog/sending-browser-opentelemetry-traces-from-an-angular-application-to-net-aspire 301
+/snippets/destructure-an-object-to-remove-a-property /blog/destructure-an-object-to-remove-a-property 301
+/snippets/multiple-service-calls-from-an-effect /blog/multiple-service-calls-from-an-effect 301
+/posts/google-maps-as-an-angular-component /blog/google-maps-as-an-angular-component 301
+/posts/start-using-ngrx-effects-for-this /blog/start-using-ngrx-effects-for-this 301
+/posts/reseed-your-database-with-cypress /blog/reseed-your-database-with-cypress 301
+/posts/writing-a-devto-blog-post-with-vscode /blog/writing-a-devto-blog-post-with-vscode 301
+/bits/http-file /bits/http-files 301
+/field-notes/how-we-use-risk-labels-to-review-pull-requests /field-notes/risk-based-code-review-how-we-label-pull-requests-low-medium-or-high 301
+/field-notes/how-we-use-risk-labels-to-review-pull-requests.md /field-notes/risk-based-code-review-how-we-label-pull-requests-low-medium-or-high.md 301
+/field-notes/testing-a-five-minute-retry-in-dotnet-with-faketimeprovider /field-notes/testing-task-delay-in-a-dotnet-background-worker-with-faketimeprovider 301
+/field-notes/testing-a-five-minute-retry-in-dotnet-with-faketimeprovider.md /field-notes/testing-task-delay-in-a-dotnet-background-worker-with-faketimeprovider.md 301
+/twitter https://twitter.com/intent/follow?screen_name=tim_deschryver 302
+/linkedin https://www.linkedin.com/in/tim-deschryver 302
+/github https://github.com/timdeschryver 302
+/bluesky https://bsky.app/profile/timdeschryver.dev 302
+/support https://www.paypal.com/donate?hosted_button_id=59M5TFPQJS8SQ 302
+/blog/rss.feed /blog/rss.xml 301
+/.well-known/api-catalog.linkset /.well-known/api-catalog 301
+/.well-known/http-message-signatures-directory.jwks /.well-known/http-message-signatures-directory 301
+
+# Rules match the exact path, so the trailing slash needs its own rule
+/blog/configuring-angular-oidc-client-with-the-new-functional-apis/ /blog/configuring-angular-auth-oidc-client-with-the-new-functional-apis 301
+/blog/be-proactive-when-you-join-an-existing-angular-project/ /blog/be-proactive-when-you-join-an-angular-project 301
+/blog/i-tried-the-angular-standalone-migration-and-here-is-the-results/ /blog/i-tried-the-angular-standalone-migration-and-here-is-the-result 301
+/blog/Sending-browser-opentelemetry-traces-from-an-angular-application-to-net-aspire/ /blog/sending-browser-opentelemetry-traces-from-an-angular-application-to-net-aspire 301
+/snippets/destructure-an-object-to-remove-a-property/ /blog/destructure-an-object-to-remove-a-property 301
+/snippets/multiple-service-calls-from-an-effect/ /blog/multiple-service-calls-from-an-effect 301
+/posts/google-maps-as-an-angular-component/ /blog/google-maps-as-an-angular-component 301
+/posts/start-using-ngrx-effects-for-this/ /blog/start-using-ngrx-effects-for-this 301
+/posts/reseed-your-database-with-cypress/ /blog/reseed-your-database-with-cypress 301
+/posts/writing-a-devto-blog-post-with-vscode/ /blog/writing-a-devto-blog-post-with-vscode 301
+/bits/http-file/ /bits/http-files 301
+/field-notes/how-we-use-risk-labels-to-review-pull-requests/ /field-notes/risk-based-code-review-how-we-label-pull-requests-low-medium-or-high 301
+/field-notes/testing-a-five-minute-retry-in-dotnet-with-faketimeprovider/ /field-notes/testing-task-delay-in-a-dotnet-background-worker-with-faketimeprovider 301
+/twitter/ https://twitter.com/intent/follow?screen_name=tim_deschryver 302
+/linkedin/ https://www.linkedin.com/in/tim-deschryver 302
+/github/ https://github.com/timdeschryver 302
+/bluesky/ https://bsky.app/profile/timdeschryver.dev 302
+/support/ https://www.paypal.com/donate?hosted_button_id=59M5TFPQJS8SQ 302
+
+/posts/* /blog 301

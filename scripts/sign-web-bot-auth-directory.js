@@ -1,9 +1,7 @@
 // Signs the Web Bot Auth key directory (see src/lib/web-bot-auth.js), runs after `pnpm build`.
 //
-// Azure Static Web Apps serves the prerendered directory as a static file, so it can't sign
-// the response on request. The signature only covers the authority and its own parameters,
-// which makes it possible to create it at build time and add it as static headers to the
-// directory route in build/staticwebapp.config.json.
+// The signature only covers the authority and its own parameters, so we can sign once
+// at build time. Only the public response headers go into the deployed assets.
 // Like security.txt, the signature is valid for a year and renewed with every deploy.
 //
 // Requires WEB_BOT_AUTH_PRIVATE_KEY (the private key as JWK) in the environment or .env,
@@ -16,7 +14,6 @@ import { directoryPath, publicKeys, signDirectory } from '../src/lib/web-bot-aut
 dotEnv.load({ silent: true });
 dotEnv.load({ path: '.env.local', silent: true });
 
-const configPath = 'build/staticwebapp.config.json';
 const privateKeyJwk = process.env.WEB_BOT_AUTH_PRIVATE_KEY;
 
 if (!privateKeyJwk) {
@@ -32,16 +29,18 @@ if (!publicKeys.some((key) => key.x === x)) {
 	throw new Error(`WEB_BOT_AUTH_PRIVATE_KEY doesn't belong to a key in src/lib/web-bot-auth.js`);
 }
 
-const config = JSON.parse(readFileSync(configPath, 'utf-8'));
-const route = config.routes.find((/** @type {{ route: string }} */ r) => r.route === directoryPath);
-if (!route) {
-	throw new Error(`${configPath} doesn't have a route for ${directoryPath}`);
-}
-
 const created = Math.floor(Date.now() / 1000);
 const expires = created + 365 * 24 * 60 * 60;
 const authority = new URL(process.env.VITE_PUBLIC_BASE_PATH || 'https://timdeschryver.dev').host;
-route.headers = { ...route.headers, ...signDirectory(privateKey, { authority, created, expires }) };
+const signature = signDirectory(privateKey, { authority, created, expires });
+const headers = readFileSync('static/_headers', 'utf8').split(/\r?\n/);
+const route = headers.indexOf(directoryPath);
+if (route === -1) throw new Error(`Missing ${directoryPath} in static/_headers`);
 
-writeFileSync(configPath, `${JSON.stringify(config, null, '\t')}\n`);
+headers.splice(
+	route + 1,
+	0,
+	...Object.entries(signature).map(([name, value]) => `  ${name}: ${value}`),
+);
+writeFileSync('build/_headers', headers.join('\n'));
 console.log(`Signed ${directoryPath} for ${authority}`);
