@@ -9,14 +9,11 @@ vi.mock('#lib/variables.js', () => ({ variables: { hash: '' } }));
 
 afterEach(cleanup);
 
-it('shows the hosting provider and build time without an empty commit link', () => {
+it('shows the build time without an empty commit link', () => {
 	variables.hash = '';
 	render(Host);
 
-	expect(screen.getAllByRole('link')).toHaveLength(1);
-	expect(screen.getByRole('link', { name: 'Cloudflare' }).getAttribute('href')).toBe(
-		'https://developers.cloudflare.com/workers/static-assets/',
-	);
+	expect(screen.queryAllByRole('link')).toHaveLength(0);
 	expect(screen.getByText('2025-01-01T00:00:00.000Z').tagName).toBe('TIME');
 });
 

@@ -361,7 +361,7 @@ test('the blog serves the deployed build', async ({ page }) => {
 	expect(response?.ok()).toBeTruthy();
 
 	const footer = page.getByRole('contentinfo');
-	await expect(footer.getByRole('link', { name: 'Cloudflare' })).toBeVisible();
+	await expect(footer.locator('time')).toBeVisible();
 	const sha = process.env.GITHUB_SHA;
 	if (sha && process.env.PLAYWRIGHT_TEST_BASE_URL) {
 		await expect(footer.getByRole('link', { name: sha.slice(0, 6), exact: true })).toHaveAttribute(

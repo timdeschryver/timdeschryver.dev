@@ -14,15 +14,7 @@
 				rel="noreferrer"
 				target="_blank">{variables.hash.slice(0, 6)}</a
 			>
-			hosted on
-		{:else}
-			Hosted on
 		{/if}
-		<a
-			href="https://developers.cloudflare.com/workers/static-assets/"
-			rel="noreferrer"
-			target="_blank">Cloudflare</a
-		>
 		(<time datetime={builtAt}>{builtAt}</time>)
 	{/if}
 </div>
