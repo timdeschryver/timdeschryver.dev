@@ -48,6 +48,19 @@ describe('searchResults', () => {
 		expect(searchResults(items, { query: '', topic: 'Angular' })).toContain('60 results');
 	});
 
+	it('returns all content for a blank search, newest first', () => {
+		const html = searchResults(
+			[
+				item({ title: 'Older article', date: '2025-01-01' }),
+				item({ title: 'Newer bit', type: 'bit', date: '2026-01-01' }),
+			],
+			{ query: '', topic: '' },
+		);
+
+		expect(html).toContain('<p role="status"><strong>2 results</strong></p>');
+		expect(html).toMatch(/Newer bit.*Older article/);
+	});
+
 	it.each(['missing', 'how to'])('has no results for %j', (query) => {
 		const html = searchResults([item({})], { query, topic: '' });
 
@@ -75,7 +88,7 @@ describe('searchPage', () => {
 		const fetch = vi.fn(async () => page);
 		const site = { SITE_URL: 'https://timdeschryver.dev', ASSETS: { fetch } };
 
-		expect(await searchPage(new Request(`${url}?q=+`), site)).toBe(page);
+		expect(await searchPage(new Request(url), site)).toBe(page);
 		expect(fetch).toHaveBeenCalledExactlyOnceWith(url);
 	});
 });

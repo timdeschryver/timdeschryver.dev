@@ -43,6 +43,41 @@ test.describe('without JavaScript', () => {
 		await expect(page.getByRole('listitem').first()).toBeVisible();
 	});
 
+	test('a blank search returns all the content', async ({ page }) => {
+		await page.goto('/blog');
+		await page.getByRole('searchbox').fill('  ');
+		await page.getByRole('button', { name: 'Search', exact: true }).click();
+
+		await expect(page).toHaveURL(/\/search\?q=/);
+		await expect(page.getByRole('status')).toHaveText(/^\d{3,} results$/);
+		const results = page.getByRole('listitem');
+		for (const type of ['Topic guide', 'Article', 'Field Note', 'Bit']) {
+			await expect(results.getByText(type, { exact: true }).first()).toBeVisible();
+		}
+	});
+
+	test('the search page has the intro of the blog overview', async ({ page }) => {
+		const intro = page.locator('main header').first();
+		await page.goto('/blog');
+		const expected = await intro.innerText();
+		expect(expected).toContain('TOPIC GUIDES');
+
+		await page.goto('/search?q=xmin');
+		expect(await intro.innerText()).toBe(expected);
+	});
+
+	test('the search button is inside the search box', async ({ page }) => {
+		for (const path of ['/blog', '/search']) {
+			await page.goto(path);
+			const box = await page.getByRole('searchbox').boundingBox();
+			const button = await page.getByRole('button', { name: 'Search', exact: true }).boundingBox();
+			expect(button!.x).toBeGreaterThan(box!.x);
+			expect(button!.y).toBeGreaterThanOrEqual(box!.y);
+			expect(button!.x + button!.width).toBeLessThanOrEqual(box!.x + box!.width);
+			expect(button!.y + button!.height).toBeLessThanOrEqual(box!.y + box!.height);
+		}
+	});
+
 	test('the code of all tabs is visible', async ({ page }) => {
 		await page.goto('/bits/switch-exhaustiveness');
 		const panels = page.locator('.code-group-code');

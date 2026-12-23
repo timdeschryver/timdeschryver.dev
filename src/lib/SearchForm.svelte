@@ -17,19 +17,21 @@
 <!-- The Worker answers this search, see mcp/src/search-page.ts -->
 <form action={resolve('/search')} onsubmit={(event) => live && event.preventDefault()}>
 	<label for="blog-search">Search articles and notes</label>
-	<input
-		id="blog-search"
-		type="search"
-		name="q"
-		bind:value
-		placeholder="Title, topic, or keyword"
-		autocomplete="off"
-	/>
-	{#if live}
-		<noscript>{@render submit()}</noscript>
-	{:else}
-		{@render submit()}
-	{/if}
+	<div>
+		<input
+			id="blog-search"
+			type="search"
+			name="q"
+			bind:value
+			placeholder="Title, topic, or keyword"
+			autocomplete="off"
+		/>
+		{#if live}
+			<noscript>{@render submit()}</noscript>
+		{:else}
+			{@render submit()}
+		{/if}
+	</div>
 </form>
 
 <style>
@@ -44,7 +46,13 @@
 		text-transform: uppercase;
 	}
 
+	div {
+		position: relative;
+		margin: 0 0 0.5rem;
+	}
+
 	input {
+		margin: 0;
 		border: 1px solid var(--line-color);
 		border-radius: 2px;
 		background: var(--background-color-subtle);
@@ -72,16 +80,30 @@
 		outline-offset: 2px;
 	}
 
+	/* The button is placed over the end of the input */
+	div:has(button) input {
+		padding-right: 6.5rem;
+	}
+
 	button {
-		margin: 0.25rem 0 0;
-		padding: 0.35rem 1rem;
-		border-color: var(--line-color);
+		position: absolute;
+		inset: 1px 1px 1px auto;
+		width: 5.5rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-left: 1px solid var(--line-color);
+		border-radius: 0;
 		font-family: var(--head-font);
 		font-size: 0.85rem;
 		font-weight: 650;
 	}
 
 	button:hover {
-		border-color: currentColor;
+		background: var(--line-color);
+	}
+
+	button:focus-visible {
+		outline-offset: -4px !important;
 	}
 </style>

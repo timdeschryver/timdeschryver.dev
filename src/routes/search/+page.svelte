@@ -1,6 +1,9 @@
 <script lang="ts">
+	import BlogIntro from '#lib/BlogIntro.svelte';
 	import SearchForm from '#lib/SearchForm.svelte';
 	import { resolve } from '$app/paths';
+
+	let { data } = $props();
 </script>
 
 <svelte:head>
@@ -8,7 +11,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<h1>Search</h1>
+<BlogIntro articleCount={data.articleCount} />
 
 <SearchForm />
 
@@ -23,13 +26,6 @@
 </p>
 
 <style>
-	h1 {
-		margin-top: clamp(4rem, 10vh, 7rem);
-		font-size: clamp(3rem, 8vw, 6rem);
-		line-height: 0.95;
-		letter-spacing: -0.06em;
-	}
-
 	/* This page doesn't run the script behind this button */
 	:global(.theme-switch) {
 		display: none !important;

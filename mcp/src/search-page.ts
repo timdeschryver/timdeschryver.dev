@@ -19,10 +19,12 @@ export async function searchPage(request: Request, site: Site): Promise<Response
 
 	const { searchParams } = new URL(request.url);
 	const search = { query: param(searchParams, 'q'), topic: param(searchParams, 'topic') };
+	// A blank search returns all the content, opening the page without a search doesn't
+	const submitted = searchParams.has('q') || searchParams.has('topic');
 
 	// Don't forward the request headers, a 304 for the page would keep outdated results
 	const page = await site.ASSETS.fetch(new URL('/search', site.SITE_URL).href);
-	if (!page.ok || !(search.query || search.topic)) return page;
+	if (!page.ok || !submitted) return page;
 
 	const results = searchResults(await fetchContentIndex(site), search);
 	const response = new HTMLRewriter()
@@ -38,7 +40,7 @@ export async function searchPage(request: Request, site: Site): Promise<Response
 }
 
 export function searchResults(items: ContentItem[], { query, topic }: Search) {
-	// Without a usable keyword, searchContent returns everything
+	// Without a usable keyword, searchContent returns everything. That's only expected for a blank query
 	const results =
 		query && !keywords(query).length
 			? []
@@ -46,7 +48,7 @@ export function searchResults(items: ContentItem[], { query, topic }: Search) {
 
 	const subject = escapeHtml([topic, query].filter(Boolean).join(' '));
 	const count = `${results.length} ${results.length === 1 ? 'result' : 'results'}`;
-	const summary = `<p role="status"><strong>${count}</strong> for “${subject}”</p>`;
+	const summary = `<p role="status"><strong>${count}</strong>${subject && ` for “${subject}”`}</p>`;
 	if (!results.length) return `${summary}<p>Try fewer or other keywords.</p>`;
 	return `${summary}<ol>${results.map(resultItem).join('')}</ol>`;
 }
