@@ -29,7 +29,7 @@ Playwright builds and starts the local Worker unless a server is already running
 
 ## Deploying to Cloudflare
 
-[GitHub Actions](.github/workflows/cloudflare-workers.yml) deploys the site with the existing `timdeschryver-dev-mcp` Worker. Cloudflare serves matching files directly. The Worker handles `/mcp`, `/mcp/*` and `/a2a`, reads the index and Markdown through its own `ASSETS` binding, answers range requests for videos and serves the 404 page for every other URL without a matching file. This keeps preview content separate while links stay canonical.
+[GitHub Actions](.github/workflows/cloudflare-workers.yml) deploys the site with the existing `timdeschryver-dev-mcp` Worker. Cloudflare serves matching files directly. The Worker handles `/mcp`, `/mcp/*` and `/a2a`, reads the index and Markdown through its own `ASSETS` binding, adds the results to `/search` for browsers without JavaScript, answers range requests for videos and serves the 404 page for every other URL without a matching file. This keeps preview content separate while links stay canonical.
 
 - Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_WORKERS_TOKEN` in GitHub Actions. The token needs Workers Scripts edit access for the account and Workers Routes edit access for the zone. Keep the existing build secrets and Azure Playwright Service credentials.
 - Before the first PR, check [Domains → Worker URL → Preview](https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls) on the existing Worker. Enable Preview if needed. The production `workers.dev` URL stays disabled.

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Head from '#lib/Head.svelte';
 	import { contentFilter } from '#lib/content-filter.js';
+	import SearchForm from '#lib/SearchForm.svelte';
 	import TopicLinks from '#lib/TopicLinks.svelte';
 	import { contentHref } from '#lib/content-href.js';
 	import { humanDate } from '#lib/formatters.js';
@@ -130,14 +131,7 @@
 </header>
 
 <div class="filters">
-	<label for="blog-search">Search articles and notes</label>
-	<input
-		id="blog-search"
-		type="search"
-		bind:value={filter.query}
-		placeholder="Title, topic, or keyword"
-		autocomplete="off"
-	/>
+	<SearchForm bind:value={filter.query} live />
 	<div class="search-info" role="status" aria-live="polite" aria-atomic="true">
 		<span class="result-summary">
 			<strong>{filteredPosts().length}</strong>
@@ -155,16 +149,20 @@
 			</span>
 		{/if}
 	</div>
-	{#each data.tags as tag (tag)}
-		<button
-			class={tag}
-			class:active={search.hasTag(tag)}
-			aria-pressed={search.hasTag(tag)}
-			onclick={() => (filter.query = search.toggleTag(tag))}
-		>
-			{tag}
-		</button>
-	{/each}
+	<form action={resolve('/search')} onsubmit={(event) => event.preventDefault()}>
+		{#each data.tags as tag (tag)}
+			<button
+				name="topic"
+				value={tag}
+				class={tag}
+				class:active={search.hasTag(tag)}
+				aria-pressed={search.hasTag(tag)}
+				onclick={() => (filter.query = search.toggleTag(tag))}
+			>
+				{tag}
+			</button>
+		{/each}
+	</form>
 </div>
 
 <ul>
@@ -264,43 +262,8 @@
 		border-bottom: 1px solid var(--line-color);
 	}
 
-	.filters label {
-		display: block;
-		margin-bottom: 0.4rem;
-		color: var(--text-color-light);
-		font-family: var(--head-font);
-		font-size: 0.72rem;
-		font-weight: 650;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-
-	.filters input {
-		border: 1px solid var(--line-color);
-		border-radius: 2px;
-		background: var(--background-color-subtle);
-		padding: 0.5rem 1rem;
-		color: var(--text-color);
-		font-family: var(--head-font);
-		font-size: clamp(1.1rem, 3vw, 1.2rem);
-		transition:
-			border-color 0.2s ease,
-			background-color 0.2s ease;
-	}
-
-	.filters input::placeholder {
-		color: var(--text-color-light);
-	}
-
-	.filters input:hover {
-		border-color: var(--text-color-light);
-	}
-
-	.filters input:focus-visible {
-		border-color: currentColor;
-		background: var(--background-color);
-		outline: 2px solid currentColor;
-		outline-offset: 2px;
+	.filters form {
+		margin-top: 0;
 	}
 
 	button {
@@ -548,7 +511,6 @@
 			white-space: normal;
 		}
 
-		.filters input,
 		.search-info {
 			width: 100%;
 			white-space: normal;

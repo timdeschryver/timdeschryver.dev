@@ -286,6 +286,35 @@ html.light .custom-block.warning {
 	margin-top: 0;
 }
 
+/* Without JavaScript the theme class isn't set (see src/app.html) and the tabs can't be switched,
+   show all the code under each other instead */
+html:not(.light, .dark) {
+	.code-group-tabs {
+		display: none;
+	}
+
+	.code-group-code[hidden] {
+		display: block !important;
+		visibility: visible;
+		margin-top: var(--spacing-half);
+	}
+
+	.code-group-code::before {
+		content: attr(data-title);
+		display: block;
+		width: max-content;
+		max-width: 100%;
+		padding: 0.2em 0.8em;
+		border-top: 1px solid hsla(var(--accent-color));
+		background-color: var(--tab-activeBackground);
+		font-weight: 900;
+	}
+
+	.code-group-code > pre {
+		margin-top: 0;
+	}
+}
+
 .screen-reader-only {
 	position: absolute;
 	width: 1px;

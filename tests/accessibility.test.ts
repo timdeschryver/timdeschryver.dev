@@ -6,6 +6,7 @@ const pages = [
 	{ name: 'blog index', path: '/blog' },
 	{ name: 'topic guide', path: '/topics/angular-testing-library' },
 	{ name: 'empty blog search', path: '/blog?q=a-query-that-cannot-match-any-post' },
+	{ name: 'search page', path: '/search?q=Playwright' },
 	{ name: 'bits index', path: '/bits' },
 	{
 		name: 'blog article',

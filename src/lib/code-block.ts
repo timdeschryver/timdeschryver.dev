@@ -84,7 +84,7 @@ export const codeGroup = {
 			${codeblocks
 				.map(
 					(c, i) =>
-						`<div id="code-panel-${c.id}" data-id="${c.id}" class="code-group-code" role="tabpanel" aria-labelledby="code-tab-${c.id}" ${i === 0 ? '' : 'hidden'}>${this.parser.renderer.code(
+						`<div id="code-panel-${c.id}" data-id="${c.id}" data-title="${c.title.replaceAll('"', '&quot;')}" class="code-group-code" role="tabpanel" aria-labelledby="code-tab-${c.id}" ${i === 0 ? '' : 'hidden'}>${this.parser.renderer.code(
 							c,
 						)}</div>`,
 				)

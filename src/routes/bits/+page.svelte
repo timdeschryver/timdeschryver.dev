@@ -47,9 +47,12 @@
 	<h1>Developer Bits</h1>
 	<p>Tools || (new) features || blog posts in a bit format on topics that I'm excited about.</p>
 
-	<div class="mt-normal">
+	<!-- Without JavaScript, the Worker answers this search, see mcp/src/search-page.ts -->
+	<form class="mt-normal" action={resolve('/search')} onsubmit={(event) => event.preventDefault()}>
 		{#each filterTags as tag (tag)}
 			<button
+				name="topic"
+				value={tag}
 				class:active={search.hasTag(tag)}
 				aria-pressed={search.hasTag(tag)}
 				onclick={() => (query = search.toggleTag(tag))}
@@ -57,7 +60,7 @@
 				# {tag}
 			</button>
 		{/each}
-	</div>
+	</form>
 </header>
 
 <ol class="bits-list">

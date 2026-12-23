@@ -31,7 +31,8 @@ function createSyntaxClasses(themes) {
 function createStyle(scope, theme) {
 	const scopeColors = getScopeColors(theme);
 
-	let style = `html.${scope} {`;
+	// Without JavaScript the theme class isn't set, use the light theme then (see src/routes/layout.css)
+	let style = scope === 'light' ? 'html,\nhtml.light {' : `html.${scope} {`;
 	for (const color of scopeColors) {
 		style += `\n\t--syntax-${color.scope}: ${hexToHsl(color.color)};`;
 	}

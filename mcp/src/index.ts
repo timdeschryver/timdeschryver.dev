@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { handleA2ARequest } from './a2a';
 import { contentTypes, markdownPath, searchContent } from './content';
 import { withRange } from './range';
+import { searchPage } from './search-page';
 import { serverCard, serverCardMediaType, serverInfo } from './server-card';
 import { fetchAsset, fetchContentIndex, fetchText, formatItem, type Site } from './site';
 
@@ -28,7 +29,8 @@ const readInput = z.object({
 		),
 });
 
-// Cloudflare serves matching static assets directly. Only the APIs, videos and unmatched URLs reach here.
+// Cloudflare serves matching static assets directly. Only the APIs, the search page, videos and
+// unmatched URLs reach here.
 export default {
 	async fetch(request, env, ctx) {
 		const { pathname } = new URL(request.url);
@@ -40,6 +42,9 @@ export default {
 		}
 		if (pathname === '/mcp' || pathname.startsWith('/mcp/')) {
 			return createMcpHandler(() => createServer(env))(request, env, ctx);
+		}
+		if (pathname === '/search') {
+			return searchPage(request, env);
 		}
 
 		return withRange(request, await fetchAsset(env, request));

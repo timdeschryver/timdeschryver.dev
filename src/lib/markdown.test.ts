@@ -32,7 +32,7 @@ describe('Markdown rendering', () => {
 				'```ts [title=TypeScript]',
 				'const answer = 42;',
 				'```',
-				'```js [title=JavaScript]',
+				'```js [title="JavaScript"]',
 				'const answer = 42;',
 				'```',
 				':::',
@@ -50,6 +50,7 @@ describe('Markdown rendering', () => {
 		expect(html).toContain('role="tablist"');
 		expect(html).toContain('role="tab" aria-selected="true"');
 		expect(html).toContain('role="tabpanel"');
+		expect(html).toContain('data-title="&quot;JavaScript&quot;"');
 	});
 
 	it('treats a leading + or - as a diff marker only in diff blocks', () => {

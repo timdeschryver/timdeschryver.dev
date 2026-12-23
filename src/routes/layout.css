@@ -53,6 +53,8 @@
 	--vue: 153, 47%, 53%;
 }
 
+/* The script that adds the theme doesn't run without JavaScript, use the light colors then */
+html,
 html.light {
 	--base-color: 0, 0%, 0%;
 	--background-color: hsl(48, 14%, 96%);

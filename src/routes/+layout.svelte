@@ -387,7 +387,10 @@
 		z-index: 10;
 	}
 
-	header.scrolled {
+	/* Without JavaScript the theme class isn't set (see src/app.html) and scrolling isn't detected,
+	   the header always gets the background then */
+	header.scrolled,
+	:global(html:not(.light, .dark)) header {
 		background: var(--header-color);
 		backdrop-filter: saturate(120%) blur(16px);
 		border-bottom-color: var(--line-color);
