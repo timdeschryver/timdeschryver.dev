@@ -83,9 +83,12 @@ test('the search page keeps its results and escapes the search with JavaScript',
 test('results are not cached with the ETag of the page', async ({ request }) => {
 	const page = await request.get('/search');
 	const etag = page.headers().etag;
-	expect(etag).toBeTruthy();
+	// Cloudflare serves HTML pages without an ETag on the production domain
+	if (!process.env.PLAYWRIGHT_TEST_BASE_URL) expect(etag).toBeTruthy();
 
-	const results = await request.get('/search?q=Playwright', { headers: { 'If-None-Match': etag } });
+	const results = await request.get('/search?q=Playwright', {
+		headers: etag ? { 'If-None-Match': etag } : {},
+	});
 	expect(results.status()).toBe(200);
 	expect(results.headers().etag).toBeUndefined();
 	expect(results.headers()['strict-transport-security']).toContain('max-age=');
