@@ -36,7 +36,9 @@
 	--spacing-large: 3.2em;
 	--header-height: 4.5em;
 	--accent-color: var(--base-color);
-	--content-width: 72ch;
+	/* Not in ch, that unit depends on the active font and resizes the content when the web font loads */
+	--content-width: 44.2em;
+	--content-width-wide: 58.4em;
 
 	/* https://simpleicons.org/ */
 	--typescript: 211, 60%, 48%;
@@ -326,7 +328,7 @@ body > div > main > :where(article.post) > div.table-scroll,
 body > div > main > :where(article.post) > div.wide {
 	grid-column: 1 / 4;
 	width: 100%;
-	max-width: 95ch;
+	max-width: var(--content-width-wide);
 	justify-self: center;
 }
 
@@ -348,7 +350,7 @@ body > div > main > :where(article.post) > div.wide {
 	body > div > main[data-segment*='blog/'] > :where(article.post) > table,
 	body > div > main[data-segment*='blog/'] > :where(article.post) > div.table-scroll,
 	body > div > main[data-segment*='blog/'] > :where(article.post) > div.wide {
-		width: min(95ch, calc(100vw - 4rem));
+		width: min(var(--content-width-wide), calc(100vw - 4rem));
 	}
 }
 

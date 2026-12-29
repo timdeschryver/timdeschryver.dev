@@ -400,7 +400,7 @@
 
 <style>
 	:global(main[data-segment*='blog/']) {
-		--content-width: 80ch;
+		--content-width: 49.1em;
 	}
 
 	/* Groups the post for crawlers and assistive technology without creating a box,

@@ -17,7 +17,7 @@ body > div > main > :where(article.post) > pre,
 body > div > main > :where(article.post) > div.code-group {
 	grid-column: 1 / 4;
 	width: 100%;
-	max-width: 95ch;
+	max-width: var(--content-width-wide);
 	justify-self: center;
 }
 
@@ -26,7 +26,7 @@ body > div > main > :where(article.post) > div.code-group {
 	body > div > main[data-segment*='blog/'] > div.code-group,
 	body > div > main[data-segment*='blog/'] > :where(article.post) > pre,
 	body > div > main[data-segment*='blog/'] > :where(article.post) > div.code-group {
-		width: min(95ch, calc(100vw - 4rem));
+		width: min(var(--content-width-wide), calc(100vw - 4rem));
 	}
 }
 

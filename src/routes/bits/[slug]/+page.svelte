@@ -134,7 +134,7 @@
 		img {
 			grid-column: 1 / 4;
 			width: 100%;
-			max-width: 95ch;
+			max-width: var(--content-width-wide);
 			justify-self: center;
 		}
 	}
